@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API
+  version: 0.1.0
+paths:
+  /defects/me:
+    get:
+      summary: Role of the signed-in user
+      responses:
+        '200':
+          description: The role
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [role]
+                properties:
+                  role: { $ref: '#/components/schemas/Role' }
+        '401': { description: Not signed in }
+  /defects/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: Read a defect
+      responses:
+        '200':
+          description: The defect
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Defect' }
+        '401': { description: Not signed in }
+        '404': { description: Unknown defect }
+    patch:
+      summary: Edit a defect; only the keys present change
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateDefect' }
+      responses:
+        '200':
+          description: The updated defect
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Defect' }
+        '400': { description: Blank or invalid field }
+        '401': { description: Not signed in }
+        '403': { description: Role may not change severity or priority }
+        '404': { description: Unknown defect }
+        '409': { description: expectedVersion is stale; nothing was saved }
+components:
+  schemas:
+    Role:
+      type: string
+      enum: [reporter, developer, qa_tester, manager_admin]
+    Severity:
+      type: string
+      enum: [Critical, Major, Minor, Trivial]
+    Priority:
+      type: string
+      enum: [Critical, High, Medium, Low]
+    Defect:
+      type: object
+      required: [id, title, description, component, severity, priority, reporter, reportedAt, version]
+      properties:
+        id: { type: string }
+        title: { type: string, maxLength: 120 }
+        description: { type: string }
+        component: { type: string }
+        severity: { allOf: [{ $ref: '#/components/schemas/Severity' }], nullable: true }
+        priority: { allOf: [{ $ref: '#/components/schemas/Priority' }], nullable: true }
+        reporter: { type: string }
+        reportedAt: { type: string }
+        version: { type: integer }
+    UpdateDefect:
+      type: object
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer }
+        title: { type: string, maxLength: 120 }
+        description: { type: string }
+        component: { type: string }
+        severity: { allOf: [{ $ref: '#/components/schemas/Severity' }], nullable: true }
+        priority: { allOf: [{ $ref: '#/components/schemas/Priority' }], nullable: true }
