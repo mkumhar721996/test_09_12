@@ -1,0 +1,80 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API - trips
+  version: 1.0.0
+paths:
+  /trips/{id}:
+    get:
+      summary: Get a trip with its days and activities
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The trip
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trip' }
+        '404': { description: Unknown trip }
+  /trips/{id}/activities:
+    post:
+      summary: Add an activity to a day of a trip
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddActivityInput' }
+      responses:
+        '201':
+          description: The created activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Activity' }
+        '400': { description: Empty name, day outside the trip, or unknown kind }
+        '404': { description: Unknown trip }
+components:
+  schemas:
+    Kind:
+      type: string
+      enum: [Flight, Stay, Sight, Food, Transport]
+    Activity:
+      type: object
+      required: [id, name, time, kind, cost, done]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        time: { type: string }
+        kind: { $ref: '#/components/schemas/Kind' }
+        cost: { type: number }
+        done: { type: boolean }
+    TripDay:
+      type: object
+      required: [label, date, activities]
+      properties:
+        label: { type: string }
+        date: { type: string }
+        activities:
+          type: array
+          items: { $ref: '#/components/schemas/Activity' }
+    Trip:
+      type: object
+      required: [id, name, dates, travellers, budget, spent, days]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        dates: { type: string }
+        travellers: { type: array, items: { type: string } }
+        budget: { type: number }
+        spent: { type: number }
+        days:
+          type: array
+          items: { $ref: '#/components/schemas/TripDay' }
+    AddActivityInput:
+      type: object
+      required: [name, dayIndex, time, kind]
+      properties:
+        name: { type: string, minLength: 1 }
+        dayIndex: { type: integer, minimum: 0 }
+        time: { type: string }
+        kind: { $ref: '#/components/schemas/Kind' }

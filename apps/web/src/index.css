@@ -1,1 +1,15 @@
 @import "tailwindcss";
+@import "../design/tokens.css";
+@import "../design/prototype-utils.css";
+
+/* Trip itinerary classes the design uses but prototype-utils.css lacks; tokens only. */
+.trip-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--density-gap); }
+.days-scroll { overflow-x: auto; }
+.day-col { min-width: 16rem; }
+.col-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-1); }
+.day-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.activity { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--density-padding); border-radius: var(--radius-card); }
+.activity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.wrap { overflow-wrap: anywhere; }
+.skeleton-card { height: calc(var(--control-height-lg) * 2); border-radius: var(--radius-card); }
+.skeleton-line { height: var(--space-3); width: 50%; }
