@@ -1,5 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { TripsService } from './trips.service';
+import { MAX_ACTIVITIES_PER_TRIP, MAX_NAME_LENGTH, TripsService } from './trips.service';
 
 describe('TripsService', () => {
   let service: TripsService;
@@ -48,5 +48,25 @@ describe('TripsService', () => {
     expect(() => service.addActivity('lisbon-porto', { ...ok, kind: 'Spa' as never })).toThrow(
       BadRequestException,
     );
+  });
+
+  it('bounds name length, time format and activities per trip', () => {
+    const ok = { name: 'x', dayIndex: 1, time: '10:00', kind: 'Sight' as const };
+    expect(() =>
+      service.addActivity('lisbon-porto', { ...ok, name: 'a'.repeat(MAX_NAME_LENGTH + 1) }),
+    ).toThrow(BadRequestException);
+    expect(() => service.addActivity('lisbon-porto', { ...ok, time: 'x'.repeat(10000) })).toThrow(
+      BadRequestException,
+    );
+    expect(() => service.addActivity('lisbon-porto', { ...ok, time: '25:00' })).toThrow(
+      BadRequestException,
+    );
+    expect(service.addActivity('lisbon-porto', { ...ok, time: '' }).time).toBe('');
+
+    const existing = service
+      .getTrip('lisbon-porto')
+      .days.reduce((n, d) => n + d.activities.length, 0);
+    for (let i = existing; i < MAX_ACTIVITIES_PER_TRIP; i++) service.addActivity('lisbon-porto', ok);
+    expect(() => service.addActivity('lisbon-porto', ok)).toThrow(BadRequestException);
   });
 });
