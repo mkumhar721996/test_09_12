@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API
+  version: 0.1.0
+paths:
+  /team/direct-reports:
+    get:
+      summary: List the signed-in manager's direct reports
+      description: Only people whose manager is the caller and who have not left. Requires the manager role.
+      security:
+        - oktaJwt: []
+      responses:
+        '200':
+          description: Direct reports ordered by name
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [directReports]
+                properties:
+                  directReports:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TeamMember'
+        '401':
+          description: No signed-in principal
+        '403':
+          description: Caller does not have the manager role
+components:
+  securitySchemes:
+    oktaJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    TeamMember:
+      type: object
+      required: [id, name, jobTitle, employmentType]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        jobTitle:
+          type: string
+        employmentType:
+          type: string

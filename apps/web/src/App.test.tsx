@@ -1,10 +1,13 @@
 import { render, screen } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import App from './App'
 
+afterEach(() => vi.unstubAllGlobals())
+
 describe('App', () => {
-  it('renders the heading', () => {
+  it('renders the My team page', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Web App' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'My team' })).toBeInTheDocument()
   })
 })
