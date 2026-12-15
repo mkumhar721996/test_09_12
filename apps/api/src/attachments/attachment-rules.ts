@@ -43,6 +43,8 @@ export function evaluateUpload(files: UploadCandidate[], usedBytes: number): Upl
         reason: 'type',
         message: 'The file type is not allowed. Attach an image, log, text file or PDF.',
       });
+    } else if (file.size === 0) {
+      rejected.push({ index, reason: 'size', message: 'The file is empty. Attach a file with content.' });
     } else if (file.size > MAX_FILE_BYTES) {
       rejected.push({ index, reason: 'size', message: 'It exceeds the 10 MB per-file limit.' });
     } else if (total + file.size > MAX_DEFECT_BYTES) {

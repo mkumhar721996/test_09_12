@@ -87,6 +87,17 @@ describe('AttachmentsController', () => {
     expect(res.body.rejected[0].message).toContain('10 MB per-file limit');
   });
 
+  it('reports an empty file as rejected instead of failing the request', async () => {
+    const res = await upload('Reporter', ['empty.txt', Buffer.alloc(0)], ['ok.txt', Buffer.from('hi')]).expect(201);
+    expect(res.body.attached.map((a: { fileName: string }) => a.fileName)).toEqual(['ok.txt']);
+    expect(res.body.rejected[0].message).toContain('empty');
+  });
+
+  it('refuses a request carrying more files than the per-request cap', async () => {
+    const files = Array.from({ length: 6 }, (_, i): [string, Buffer] => [`f${i}.txt`, Buffer.from('x')]);
+    await upload('Reporter', ...files).expect(400);
+  });
+
   it('accepts a PDF of exactly 10 MB (AC 5)', async () => {
     const res = await upload('Reporter', ['ten.pdf', Buffer.alloc(10 * MB)]).expect(201);
     expect(res.body.attached).toHaveLength(1);

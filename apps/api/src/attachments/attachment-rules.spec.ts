@@ -71,6 +71,12 @@ describe('evaluateUpload', () => {
     expect(r.rejected[0]).toMatchObject({ index: 1, reason: 'size' });
   });
 
+  it('rejects an empty file instead of letting it reach the database', () => {
+    const r = evaluateUpload([{ name: 'a.txt', size: 0 }], 0);
+    expect(r.accepted).toEqual([]);
+    expect(r.rejected[0]).toMatchObject({ reason: 'size', message: expect.stringContaining('empty') });
+  });
+
   it('does not count a refused file toward the running total', () => {
     const r = evaluateUpload(
       [

@@ -15,8 +15,11 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { AllowedRoles } from '../auth/allowed-roles.decorator';
 import { AuthenticatedRequest, AuthUser } from '../auth/auth-user';
 import { RolesGuard } from '../auth/roles.guard';
-import { MAX_DEFECT_BYTES } from './attachment-rules';
+import { MAX_FILE_BYTES } from './attachment-rules';
 import { AttachmentListDto, AttachmentsService, UploadResultDto } from './attachments.service';
+import { CappedMemoryStorage } from './capped-memory-storage';
+
+const MAX_FILES_PER_REQUEST = 5;
 
 const EDITOR_ROLES = ['Reporter', 'Developer', 'QA/Tester', 'Manager/Admin'];
 
@@ -36,10 +39,16 @@ export class AttachmentsController {
     return this.attachments.list(userOf(req), defectId);
   }
 
-  // The multer cap is the per-defect limit so an over-10 MB file reaches the service and is reported per file.
+  // Memory per request is bounded to MAX_FILES x MAX_FILE_BYTES: larger files are counted but not
+  // buffered, so they still reach the service and are reported per file without dropping the rest.
   @Post()
   @AllowedRoles(...EDITOR_ROLES)
-  @UseInterceptors(FilesInterceptor('files', 20, { limits: { fileSize: MAX_DEFECT_BYTES } }))
+  @UseInterceptors(
+    FilesInterceptor('files', MAX_FILES_PER_REQUEST, {
+      storage: new CappedMemoryStorage(MAX_FILE_BYTES + 1),
+      limits: { files: MAX_FILES_PER_REQUEST },
+    }),
+  )
   upload(
     @Req() req: AuthenticatedRequest,
     @Param('defectId', ParseUUIDPipe) defectId: string,
