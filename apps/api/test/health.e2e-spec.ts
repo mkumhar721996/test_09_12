@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 
 describe('Health (e2e)', () => {
+  process.env.OKTA_ORG_URL = 'https://example.okta.test';
   let app: INestApplication;
 
   beforeAll(async () => {
