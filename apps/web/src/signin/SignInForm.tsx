@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon'
 import { signIn } from './signInApi'
 import { isValidEmail } from './validateEmail'
 
-type Status = 'default' | 'invalid-email' | 'error' | 'not-approved' | 'locked' | 'signing-in' | 'unavailable' | 'signed-in'
+type Status = 'default' | 'invalid-email' | 'error' | 'not-approved' | 'locked' | 'action-required' | 'signing-in' | 'unavailable' | 'signed-in'
 
 const SIGNED_IN_DELAY_MS = 500
 const EMAIL_ERROR = 'Enter an email address like name@example.com.'
@@ -57,6 +57,7 @@ export default function SignInForm({ onSignedIn }: { onSignedIn: () => void }) {
         invalid_credentials: 'error',
         not_approved: 'not-approved',
         locked: 'locked',
+        action_required: 'action-required',
         unavailable: 'unavailable',
       }[outcome] as Status,
     )
@@ -84,6 +85,12 @@ export default function SignInForm({ onSignedIn }: { onSignedIn: () => void }) {
         <Alert kind="warning" icon="flag" title="Your account is temporarily locked">
           You cannot sign in right now, even with the correct details. Use the Forgot password link below to reset your
           password, or try again later.
+        </Alert>
+      )}
+      {status === 'action-required' && (
+        <Alert kind="warning" icon="flag" title="Your sign-in needs another step">
+          Your details are correct, but we cannot finish signing you in here yet. Use the Forgot password link below to
+          reset your password, or contact support.
         </Alert>
       )}
       {status === 'unavailable' && (

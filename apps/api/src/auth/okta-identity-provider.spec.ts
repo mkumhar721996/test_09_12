@@ -39,6 +39,30 @@ describe('OktaIdentityProvider', () => {
     expect(await provider.authenticate('a@example.com', 'x')).toBe('not-approved');
   });
 
+  it('maps PASSWORD_EXPIRED to password-expired', async () => {
+    respond(200, { status: 'PASSWORD_EXPIRED' });
+    expect(await provider.authenticate('a@example.com', 'x')).toBe('password-expired');
+  });
+
+  it('maps MFA statuses to verification-required', async () => {
+    for (const status of ['MFA_REQUIRED', 'MFA_ENROLL', 'MFA_CHALLENGE']) {
+      respond(200, { status });
+      expect(await provider.authenticate('a@example.com', 'x')).toBe('verification-required');
+    }
+  });
+
+  it('treats PASSWORD_WARN as signed-in because the password was correct', async () => {
+    respond(200, { status: 'PASSWORD_WARN' });
+    expect(await provider.authenticate('a@example.com', 'x')).toBe('signed-in');
+  });
+
+  it('aborts the Okta call with a timeout signal', async () => {
+    respond(200, { status: 'SUCCESS' });
+    await provider.authenticate('a@example.com', 'x');
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
   it('rejects on an unexpected failure', async () => {
     respond(500, {});
     await expect(provider.authenticate('a@example.com', 'x')).rejects.toThrow();

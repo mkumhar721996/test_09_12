@@ -51,6 +51,22 @@ describe('AuthService', () => {
     });
   });
 
+  it('returns 409 with a distinct code when the password has expired', async () => {
+    const { service } = setup('password-expired');
+    await expect(service.signIn('a@example.com', 'pw')).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'password_expired' },
+    });
+  });
+
+  it('returns 409 with a distinct code when extra verification is required', async () => {
+    const { service } = setup('verification-required');
+    await expect(service.signIn('a@example.com', 'pw')).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'verification_required' },
+    });
+  });
+
   it('returns 503 when the provider fails', async () => {
     const fake: IdentityProvider = { authenticate: jest.fn().mockRejectedValue(new Error('down')) };
     await expect(new AuthService(fake).signIn('a@example.com', 'pw')).rejects.toMatchObject({

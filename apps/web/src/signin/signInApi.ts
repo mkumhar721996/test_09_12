@@ -4,6 +4,7 @@ export type SignInOutcome =
   | 'invalid_credentials'
   | 'not_approved'
   | 'locked'
+  | 'action_required'
   | 'unavailable'
 
 const OUTCOME_BY_STATUS: Record<number, SignInOutcome> = {
@@ -11,6 +12,7 @@ const OUTCOME_BY_STATUS: Record<number, SignInOutcome> = {
   400: 'invalid_email',
   401: 'invalid_credentials',
   403: 'not_approved',
+  409: 'action_required',
   423: 'locked',
 }
 

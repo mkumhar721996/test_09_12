@@ -1,4 +1,10 @@
-export type SignInResult = 'signed-in' | 'invalid-credentials' | 'not-approved' | 'locked';
+export type SignInResult =
+  | 'signed-in'
+  | 'invalid-credentials'
+  | 'not-approved'
+  | 'locked'
+  | 'password-expired'
+  | 'verification-required';
 
 export interface IdentityProvider {
   authenticate(email: string, password: string): Promise<SignInResult>;

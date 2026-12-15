@@ -77,6 +77,14 @@ describe('Sign in', () => {
     expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password')
   })
 
+  it('explains a further step is needed instead of an outage', async () => {
+    mockSignIn.mockResolvedValue('action_required')
+    render(<App />)
+    await submit('amara@example.com', 'pw')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your sign-in needs another step')
+    expect(accounts()).not.toBeInTheDocument()
+  })
+
   it('shows an unavailable message when the service fails', async () => {
     mockSignIn.mockResolvedValue('unavailable')
     render(<App />)
