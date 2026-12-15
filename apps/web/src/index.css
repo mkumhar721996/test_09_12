@@ -1,1 +1,18 @@
 @import "tailwindcss";
+@import "../design/tokens.css";
+@import "../design/prototype-utils.css";
+
+body { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-family-body); }
+.signin-page { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: var(--space-7); }
+.signin-header { padding: var(--space-2) var(--page-gutter); border-bottom: var(--border-width) solid var(--color-border); background: var(--color-surface); font-family: var(--font-family-heading); font-size: var(--font-size-lg); }
+.signin-main { flex: 1; padding-inline: var(--page-gutter); }
+.auth-card { padding: var(--space-4); }
+.signin-title { margin: 0; font-family: var(--font-family-heading); font-size: var(--font-size-3xl); font-weight: var(--font-weight-heading); line-height: var(--line-height-tight); }
+.signin-intro { margin: 0; color: var(--color-fg-muted); }
+.w-full { width: 100%; }
+.signin-register { margin: 0; color: var(--color-fg-muted); text-align: center; }
+.signin-register a, .alert a { color: inherit; font-weight: var(--font-weight-medium); }
+.alert .icon { margin-top: var(--space-1); }
+.alert p { margin: 0; }
+.alert-title { font-weight: var(--font-weight-semibold); }
+a:focus-visible, button:focus-visible { outline: var(--focus-ring-width) solid var(--color-primary); outline-offset: var(--focus-ring-offset); }

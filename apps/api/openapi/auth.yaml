@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API - customer sign-in
+  version: 1.0.0
+paths:
+  /auth/sign-in:
+    post:
+      summary: Sign a customer in with email and password (verified by Okta)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [signed-in] }
+        '400':
+          description: Email is not a valid address
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Email and password do not match a customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Customer verification is not approved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '423':
+          description: Account is temporarily locked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Identity provider unavailable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          enum: [invalid_email, invalid_credentials, not_approved, locked, unavailable]
