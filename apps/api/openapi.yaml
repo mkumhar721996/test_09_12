@@ -1,0 +1,228 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API
+  version: 0.1.0
+  description: >
+    Project and component catalog that defects are tagged to. Writes need the
+    manager or admin role (403 otherwise, 401 without a signed-in user).
+    There is deliberately no DELETE: archiving is the only removal.
+paths:
+  /projects:
+    get:
+      summary: List projects with their components
+      parameters:
+        - name: includeArchived
+          in: query
+          schema: { type: boolean }
+          description: Honoured only for manager and admin.
+      responses:
+        '200':
+          description: Projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ProjectWithComponents' }
+        '401': { description: No signed-in user }
+    post:
+      summary: Add a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '401': { description: No signed-in user }
+        '403': { description: Not a manager or admin }
+        '409': { $ref: '#/components/responses/FieldErrors' }
+  /projects/{id}:
+    patch:
+      summary: Rename a project
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '200':
+          description: Renamed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '403': { description: Not a manager or admin }
+        '404': { description: Unknown project }
+        '409': { $ref: '#/components/responses/FieldErrors' }
+  /projects/{id}/archive:
+    post:
+      summary: Archive a project
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '201': { description: Archived }
+        '403': { description: Not a manager or admin }
+        '404': { description: Unknown project }
+  /projects/{id}/restore:
+    post:
+      summary: Restore a project
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '201': { description: Restored }
+        '403': { description: Not a manager or admin }
+        '404': { description: Unknown project }
+  /components:
+    post:
+      summary: Add a component to a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComponentInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Component' }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '403': { description: Not a manager or admin }
+        '409': { $ref: '#/components/responses/FieldErrors' }
+  /components/{id}:
+    get:
+      summary: A component with its project name, archived or not
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: Component
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComponentDetail' }
+        '404': { description: Unknown component }
+    patch:
+      summary: Rename a component and/or move it to another project
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComponentInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Component' }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '403': { description: Not a manager or admin }
+        '404': { description: Unknown component }
+        '409': { $ref: '#/components/responses/FieldErrors' }
+  /components/{id}/archive:
+    post:
+      summary: Archive a component
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '201': { description: Archived }
+        '403': { description: Not a manager or admin }
+        '404': { description: Unknown component }
+  /components/{id}/restore:
+    post:
+      summary: Restore a component (also restores its archived project)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '201': { description: Restored }
+        '403': { description: Not a manager or admin }
+        '404': { description: Unknown component }
+  /catalog/options:
+    get:
+      summary: Active projects that have active components, for the defect form
+      responses:
+        '200':
+          description: Options
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogOption' }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    FieldErrors:
+      description: Field messages
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errors:
+                type: object
+                properties:
+                  name: { type: string }
+                  projectId: { type: string }
+  schemas:
+    Project:
+      type: object
+      required: [id, name, archived]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        archived: { type: boolean }
+    Component:
+      type: object
+      required: [id, projectId, name, archived]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        name: { type: string }
+        archived: { type: boolean }
+    ProjectWithComponents:
+      allOf:
+        - $ref: '#/components/schemas/Project'
+        - type: object
+          required: [components]
+          properties:
+            components:
+              type: array
+              items: { $ref: '#/components/schemas/Component' }
+    ComponentDetail:
+      allOf:
+        - $ref: '#/components/schemas/Component'
+        - type: object
+          required: [projectName]
+          properties:
+            projectName: { type: string }
+    CatalogOption:
+      type: object
+      required: [id, name, components]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        components:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string }
+              name: { type: string }
+    ProjectInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 80 }
+    ComponentInput:
+      type: object
+      required: [projectId, name]
+      properties:
+        projectId: { type: string }
+        name: { type: string, maxLength: 80 }
