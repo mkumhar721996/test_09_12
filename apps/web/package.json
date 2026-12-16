@@ -16,6 +16,7 @@
     "devloop": "tsc -b --noEmit && vitest run"
   },
   "dependencies": {
+    "@okta/okta-auth-js": "^7.14.5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
