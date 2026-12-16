@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API
+  version: 0.1.0
+paths:
+  /organizations:
+    get:
+      summary: List the organizations the signed-in user may see
+      description: >
+        Org Admin and Org Staff: their own organization. WFC Admin: all.
+        Fundraising Consultant: assigned organizations. Sorted by name.
+      responses:
+        '200':
+          description: Organizations in scope
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganizationSummary'
+        '401':
+          description: No signed-in user
+components:
+  schemas:
+    OrganizationSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
