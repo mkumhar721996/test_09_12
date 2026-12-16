@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API
+  version: 0.1.0
+security:
+  - oktaJwt: []
+paths:
+  /me/employee:
+    get:
+      summary: The signed-in employee's own profile and employment details
+      responses:
+        '200': { description: Own record, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeSelfView' } } } }
+        '401': { description: Missing or invalid token }
+        '404': { description: No record linked to the caller }
+  /me/employee/contact:
+    patch:
+      summary: Change the signed-in employee's own contact details
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ContactDetails' } } }
+      responses:
+        '200': { description: Updated record, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeSelfView' } } } }
+        '400': { description: Invalid email, too-long value or unknown field }
+        '401': { description: Missing or invalid token }
+        '404': { description: No record linked to the caller }
+  /employees/{id}:
+    get:
+      summary: Own record by id; 404 for any other id, same as a missing record
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Own record, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeSelfView' } } } }
+        '401': { description: Missing or invalid token }
+        '404': { description: Employee record not found }
+components:
+  securitySchemes:
+    oktaJwt: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    ContactDetails:
+      type: object
+      additionalProperties: false
+      required: [phone, personalEmail, address]
+      properties:
+        phone: { type: string, maxLength: 40 }
+        personalEmail: { type: string, maxLength: 254 }
+        address: { type: string, maxLength: 500 }
+    EmployeeSelfView:
+      type: object
+      required: [id, name, initials, employeeId, jobTitle, employmentType, department, manager, startDate, location, contact]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        initials: { type: string }
+        employeeId: { type: string }
+        jobTitle: { type: string }
+        employmentType: { type: string }
+        department: { type: string }
+        manager: { type: string, nullable: true }
+        startDate: { type: string }
+        location: { type: string }
+        contact:
+          type: object
+          required: [workEmail, phone, personalEmail, address]
+          properties:
+            workEmail: { type: string }
+            phone: { type: string }
+            personalEmail: { type: string }
+            address: { type: string }
