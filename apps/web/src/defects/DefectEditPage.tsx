@@ -45,7 +45,7 @@ export default function DefectEditPage({ id, onSaved }: { id: string; onSaved: (
   const [values, setValues] = useState<Values>()
   const [missing, setMissing] = useState<RequiredField[]>([])
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<'conflict' | 'network'>()
+  const [saveError, setSaveError] = useState<'conflict' | 'rejected' | 'network'>()
   const [loadFailed, setLoadFailed] = useState(false)
   const summaryRef = useRef<HTMLDivElement>(null)
 
@@ -120,7 +120,9 @@ export default function DefectEditPage({ id, onSaved }: { id: string; onSaved: (
       await updateDefect(id, defect.version, changes)
       onSaved(`Changes to ${id} saved`)
     } catch (err) {
-      setSaveError(err instanceof ApiError && err.status === 409 ? 'conflict' : 'network')
+      setSaveError(
+        err instanceof ApiError ? (err.status === 409 ? 'conflict' : 'rejected') : 'network',
+      )
       setSaving(false)
     }
   }
@@ -189,7 +191,9 @@ export default function DefectEditPage({ id, onSaved }: { id: string; onSaved: (
                   <p>
                     {saveError === 'conflict'
                       ? 'Someone else changed this defect while you were editing. Open it again to see their changes. What you typed is still in the form.'
-                      : 'We could not reach the server, so the defect still shows its previous details. What you typed is still in the form. Try again in a moment.'}
+                      : saveError === 'rejected'
+                        ? 'The server rejected these changes, so the defect still shows its previous details. You may not have permission to change some of these fields. What you typed is still in the form.'
+                        : 'We could not reach the server, so the defect still shows its previous details. What you typed is still in the form. Try again in a moment.'}
                   </p>
                 </div>
               </div>

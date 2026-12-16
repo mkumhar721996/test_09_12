@@ -49,7 +49,9 @@ export class DefectsService {
     }
     if (input.severity !== undefined) next.severity = input.severity;
     if (input.priority !== undefined) next.priority = input.priority;
-    await this.repository.save(next);
+    if (!(await this.repository.save(next, defect.version))) {
+      throw new ConflictException('The defect was changed by someone else');
+    }
     return next;
   }
 

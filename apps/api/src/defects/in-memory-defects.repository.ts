@@ -17,7 +17,10 @@ export class InMemoryDefectsRepository extends DefectsRepository {
     return row && { ...row };
   }
 
-  async save(defect: Defect): Promise<void> {
+  async save(defect: Defect, expectedVersion: number): Promise<boolean> {
+    // No await between the check and the write, so the compare-and-set is atomic.
+    if (this.rows.get(defect.id)?.version !== expectedVersion) return false;
     this.rows.set(defect.id, { ...defect });
+    return true;
   }
 }

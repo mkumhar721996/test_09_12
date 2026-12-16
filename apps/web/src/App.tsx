@@ -5,6 +5,14 @@ import DefectEditPage from './defects/DefectEditPage'
 const DEFECT_ROUTE = /^#\/defects\/([^/]+)(\/edit)?$/
 const TOAST_MS = 4000
 
+function safeDecode(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return undefined
+  }
+}
+
 export default function App() {
   const [hash, setHash] = useState(window.location.hash)
   const [toast, setToast] = useState<string>()
@@ -22,8 +30,8 @@ export default function App() {
   }, [toast])
 
   const match = DEFECT_ROUTE.exec(hash)
-  if (match) {
-    const id = decodeURIComponent(match[1])
+  const id = match ? safeDecode(match[1]) : undefined
+  if (match && id !== undefined) {
     if (match[2]) {
       return (
         <DefectEditPage
