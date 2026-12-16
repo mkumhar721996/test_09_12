@@ -1,1 +1,19 @@
 @import "tailwindcss";
+@import "../design/tokens.css";
+@import "../design/prototype-utils.css";
+
+/* Projects and components page: rules the design defines only inline, on the same tokens. */
+.req-mark { color: var(--color-fg-muted); font-weight: var(--font-weight-regular); }
+.name-wrap { overflow-wrap: anywhere; }
+.comp-list { list-style: none; margin: 0; padding: 0; }
+.comp-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+  min-height: var(--density-row-height); padding: var(--space-1) 0; border-top: var(--border-width) solid var(--color-border);
+}
+.comp-row .comp-name { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.comp-row.is-archived .comp-name { color: var(--color-fg-muted); }
+.proj-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.proj-head h2 { overflow-wrap: anywhere; }
+.row-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.no-comps { color: var(--color-fg-muted); padding: var(--space-1) 0; border-top: var(--border-width) solid var(--color-border); }
+.modal-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
