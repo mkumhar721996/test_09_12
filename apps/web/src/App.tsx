@@ -1,7 +1,26 @@
-export default function App() {
+import { AuthProvider, useAuth } from './auth/AuthContext'
+import type { AuthClient } from './auth/authClient'
+import SignInPage from './auth/SignInPage'
+import OrganizationsPage from './organizations/OrganizationsPage'
+import AppShell from './shell/AppShell'
+
+function Routes() {
+  const { status, session, signOut } = useAuth()
+  // Every role lands on the Organizations list; the API decides which organizations it holds.
+  if (status === 'signed-in' && session) {
+    return (
+      <AppShell session={session} onSignOut={() => void signOut()}>
+        <OrganizationsPage accessToken={session.accessToken} />
+      </AppShell>
+    )
+  }
+  return <SignInPage />
+}
+
+export default function App({ client }: { client: AuthClient }) {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-900">Web App</h1>
-    </main>
+    <AuthProvider client={client}>
+      <Routes />
+    </AuthProvider>
   )
 }
