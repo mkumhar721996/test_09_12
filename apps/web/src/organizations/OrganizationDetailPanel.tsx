@@ -1,8 +1,8 @@
 import './organization-detail.css'
-import type { FundraisingConsultant } from './organization-detail'
+import type { AccessTokenSource, FundraisingConsultant } from './organization-detail'
 import { useOrganizationDetail } from './useOrganizationDetail'
 
-type Props = { organizationId: string; onClose: () => void }
+type Props = { organizationId: string; onClose: () => void; getAccessToken?: AccessTokenSource }
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -40,8 +40,8 @@ function ConsultantSection({ consultant }: { consultant: FundraisingConsultant |
   )
 }
 
-export function OrganizationDetailPanel({ organizationId, onClose }: Props) {
-  const { status, data, retry } = useOrganizationDetail(organizationId)
+export function OrganizationDetailPanel({ organizationId, onClose, getAccessToken }: Props) {
+  const { status, data, retry } = useOrganizationDetail(organizationId, getAccessToken)
 
   if (status === 'loading') {
     return (

@@ -14,13 +14,22 @@ export type OrganizationDetail = {
   fundraisingConsultant: FundraisingConsultant | null
 }
 
-// The Okta bearer token is attached by the sign-in work's fetch wrapper (STORY-046);
-// until it lands this calls the API with the browser's own fetch.
+export type AccessTokenSource = () => string | null | Promise<string | null>
+
+export type FetchOrganizationDetailOptions = {
+  signal?: AbortSignal
+  // Supplies the Okta access token (ADR-0010); the sign-in work (STORY-046) provides it.
+  getAccessToken?: AccessTokenSource
+}
+
 export async function fetchOrganizationDetail(
   id: string,
-  signal?: AbortSignal,
+  { signal, getAccessToken }: FetchOrganizationDetailOptions = {},
 ): Promise<OrganizationDetail> {
-  const response = await fetch(`/organizations/${encodeURIComponent(id)}`, { signal })
+  const token = getAccessToken ? await getAccessToken() : null
+  const headers = new Headers()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const response = await fetch(`/organizations/${encodeURIComponent(id)}`, { signal, headers })
   if (!response.ok) {
     throw new Error(`Organization details request failed with ${response.status}`)
   }

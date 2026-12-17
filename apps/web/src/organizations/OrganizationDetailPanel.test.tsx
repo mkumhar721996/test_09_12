@@ -86,21 +86,27 @@ describe('OrganizationDetailPanel', () => {
     expect(screen.queryByRole('group', { name: 'Fundraising Consultant' })).not.toBeInTheDocument()
   })
 
-  it.each(['wfc_admin', 'fundraising_consultant', 'org_admin', 'org_staff'])(
-    'AC5 and AC6: %s sees the FC section with no edit control',
-    async () => {
-      for (const fc of [base.fundraisingConsultant, null]) {
-        const { unmount } = renderPanel({ ...base, fundraisingConsultant: fc })
-        const heading = await screen.findByRole('heading', { name: 'Fundraising Consultant' })
-        const section = heading.parentElement as HTMLElement
-        for (const role of ['button', 'textbox', 'combobox', 'link']) {
-          expect(within(section).queryAllByRole(role)).toHaveLength(0)
-        }
-        expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close'])
-        unmount()
-      }
-    },
-  )
+  // The panel renders the same read-only view for every role (role scoping is enforced by the API).
+  it.each([
+    ['assigned', base.fundraisingConsultant],
+    ['unassigned', null],
+  ])('AC5 and AC6: the %s FC section has no edit control', async (_label, fc) => {
+    renderPanel({ ...base, fundraisingConsultant: fc })
+    const heading = await screen.findByRole('heading', { name: 'Fundraising Consultant' })
+    const section = heading.parentElement as HTMLElement
+    for (const role of ['button', 'textbox', 'combobox', 'link']) {
+      expect(within(section).queryAllByRole(role)).toHaveLength(0)
+    }
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close'])
+  })
+
+  it('passes the token source through to the fetch', async () => {
+    const getAccessToken = vi.fn()
+    fetchMock.mockResolvedValue(base)
+    render(<OrganizationDetailPanel organizationId="a" onClose={vi.fn()} getAccessToken={getAccessToken} />)
+    await screen.findByRole('region', { name: 'Organization details' })
+    expect(fetchMock).toHaveBeenCalledWith('a', expect.objectContaining({ getAccessToken }))
+  })
 
   it('AC7: shows Not provided in muted text for a missing phone', async () => {
     renderPanel({
