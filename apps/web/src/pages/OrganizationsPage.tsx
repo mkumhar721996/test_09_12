@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchOrganizations, type OrganizationSummary } from '../api/organizations'
 import OrganizationDetailPanel from '../components/OrganizationDetailPanel'
 
@@ -18,15 +18,24 @@ export default function OrganizationsPage({
 }) {
   const [state, setState] = useState<State>({ status: 'loading' })
 
+  const latestRequest = useRef(0)
+
   const load = useCallback(() => {
+    const request = ++latestRequest.current
     setState({ status: 'loading' })
     fetchOrganizations().then(
-      (organizations) => setState({ status: 'ready', organizations }),
-      () => setState({ status: 'error' }),
+      (organizations) => request === latestRequest.current && setState({ status: 'ready', organizations }),
+      () => request === latestRequest.current && setState({ status: 'error' }),
     )
   }, [])
 
-  useEffect(load, [load])
+  useEffect(() => {
+    load()
+    // Invalidate in-flight requests on unmount so late results are dropped.
+    return () => {
+      latestRequest.current++
+    }
+  }, [load])
 
   return (
     <div className="page">

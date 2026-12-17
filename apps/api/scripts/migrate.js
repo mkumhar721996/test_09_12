@@ -20,6 +20,8 @@ async function main() {
     await client.query(
       'create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())',
     );
+    // Serialise concurrent runs (e.g. two instances deploying at once).
+    await client.query('select pg_advisory_lock(727001)');
     const done = new Set((await client.query('select name from schema_migrations')).rows.map((r) => r.name));
     for (const file of files) {
       if (done.has(file)) continue;

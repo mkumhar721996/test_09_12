@@ -5,6 +5,8 @@ info:
 paths:
   /organizations:
     get:
+      security:
+        - bearerAuth: []
       summary: List the organizations the signed-in user may see
       description: >
         Org Admin and Org Staff: their own organization. WFC Admin: all.
@@ -21,6 +23,11 @@ paths:
         '401':
           description: No signed-in user
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     OrganizationSummary:
       type: object
