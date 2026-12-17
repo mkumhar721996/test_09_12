@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API
+  version: 0.1.0
+paths:
+  /defects/{id}:
+    get:
+      summary: Get one defect with its attachment metadata
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The defect
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Defect' }
+        '404':
+          description: No defect has this id
+components:
+  schemas:
+    DefectAttachment:
+      type: object
+      required: [id, fileName, contentType, sizeBytes]
+      properties:
+        id: { type: string }
+        fileName: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+    Defect:
+      type: object
+      required: [id, title, description, severity, priority, project, component, attachments]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        severity: { type: string, nullable: true }
+        priority: { type: string, nullable: true }
+        project: { type: string }
+        component: { type: string, nullable: true }
+        attachments:
+          type: array
+          items: { $ref: '#/components/schemas/DefectAttachment' }
