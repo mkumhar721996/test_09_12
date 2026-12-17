@@ -10,6 +10,8 @@ const baseDefect = {
   title: "Payslip PDF shows last month's tax total",
   description: 'The PDF prints the October figure.',
   component: 'Web App / Payslips',
+  project: 'Payroll',
+  attachments: [],
   severity: 'Major',
   priority: 'High',
   reporter: 'Amara Okafor',
@@ -37,7 +39,7 @@ function mockApi(role: string, opts: { patch?: (body: Json) => Response | Promis
 }
 
 beforeEach(() => {
-  window.location.hash = '#/defects/DEF-0141/edit'
+  window.history.replaceState(null, '', '/defects/DEF-0141/edit')
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -55,7 +57,7 @@ describe('DefectEditPage', () => {
     await user.clear(title)
     await user.type(title, 'New title')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(await screen.findByRole('heading', { name: 'New title' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /New title/ })).toBeInTheDocument()
     expect(patches).toEqual([{ expectedVersion: 1, title: 'New title' }])
     expect(screen.getByText('Changes to DEF-0141 saved')).toBeInTheDocument()
   })

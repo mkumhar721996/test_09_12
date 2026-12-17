@@ -1,0 +1,1 @@
+export const DEFECT_REPOSITORY = Symbol('DEFECT_REPOSITORY');

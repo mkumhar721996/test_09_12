@@ -1,26 +1,29 @@
 import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
 import DefectEditPage from './defects/DefectEditPage'
+import { navigate } from './navigate'
 
-const DEFECT_ROUTE = /^#\/defects\/([^/]+)(\/edit)?$/
+const DEFECT_ROUTE = /^\/defects\/([^/]+)(\/edit)?$/
 const TOAST_MS = 4000
 
-function safeDecode(value: string): string | undefined {
+// A malformed percent-escape must not crash the app; fall back to the raw segment
+// so the page shows its not-found state.
+function decodeSegment(segment: string): string {
   try {
-    return decodeURIComponent(value)
+    return decodeURIComponent(segment)
   } catch {
-    return undefined
+    return segment
   }
 }
 
 export default function App() {
-  const [hash, setHash] = useState(window.location.hash)
+  const [path, setPath] = useState(window.location.pathname)
   const [toast, setToast] = useState<string>()
 
   useEffect(() => {
-    const onChange = () => setHash(window.location.hash)
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
+    const onChange = () => setPath(window.location.pathname)
+    window.addEventListener('popstate', onChange)
+    return () => window.removeEventListener('popstate', onChange)
   }, [])
 
   useEffect(() => {
@@ -29,25 +32,29 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [toast])
 
-  const match = DEFECT_ROUTE.exec(hash)
-  const id = match ? safeDecode(match[1]) : undefined
-  if (match && id !== undefined) {
+  const match = DEFECT_ROUTE.exec(path)
+  if (match) {
+    const id = decodeSegment(match[1])
     if (match[2]) {
       return (
-        <DefectEditPage
-          key={id}
-          id={id}
-          onSaved={(message) => {
-            setToast(message)
-            window.location.hash = `#/defects/${id}`
-            setHash(window.location.hash)
-          }}
-        />
+        <main className="app-content">
+          <DefectEditPage
+            key={id}
+            id={id}
+            onSaved={(message) => {
+              setToast(message)
+              navigate(`/defects/${encodeURIComponent(id)}`)
+            }}
+          />
+        </main>
       )
     }
-    return <DefectDetailPage key={id} id={id} toast={toast} />
+    return (
+      <main className="app-content">
+        <DefectDetailPage id={id} toast={toast} />
+      </main>
+    )
   }
-
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-50">
       <h1 className="text-3xl font-bold text-slate-900">Web App</h1>

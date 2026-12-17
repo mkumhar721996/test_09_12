@@ -14,7 +14,7 @@ export class DefectsController {
   }
 
   @Get(':id')
-  get(@CurrentUser() _user: { role: Role }, @Param('id') id: string): Promise<Defect> {
+  findOne(@Param('id') id: string): Promise<Defect> {
     return this.defects.get(id);
   }
 

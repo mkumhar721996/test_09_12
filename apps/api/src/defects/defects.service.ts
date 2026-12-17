@@ -2,25 +2,27 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import {
   Defect,
+  DefectRepository,
   PRIORITIES,
   RATING_ROLES,
   Role,
   SEVERITIES,
   UpdateDefectInput,
 } from './defect.types';
-import { DefectsRepository } from './defects.repository';
+import { DEFECT_REPOSITORY } from './defect.repository';
 
 const TITLE_MAX = 120;
 const TEXT_FIELDS = ['title', 'description', 'component'] as const;
 
 @Injectable()
 export class DefectsService {
-  constructor(private readonly repository: DefectsRepository) {}
+  constructor(@Inject(DEFECT_REPOSITORY) private readonly repository: DefectRepository) {}
 
   async get(id: string): Promise<Defect> {
     const defect = await this.repository.findById(id);

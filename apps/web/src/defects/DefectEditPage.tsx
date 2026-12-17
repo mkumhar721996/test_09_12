@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
+import { navigate } from '../navigate'
 import {
   ApiError,
   Defect,
@@ -61,7 +62,7 @@ export default function DefectEditPage({ id, onSaved }: { id: string; onSaved: (
   }, [id])
 
   const goBack = () => {
-    window.location.hash = `#/defects/${id}`
+    navigate(`/defects/${encodeURIComponent(id)}`)
   }
 
   if (loadFailed) {

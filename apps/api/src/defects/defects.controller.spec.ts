@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DefectsController } from './defects.controller';
 import { DefectsService } from './defects.service';
-import { DefectsRepository } from './defects.repository';
-import { InMemoryDefectsRepository } from './in-memory-defects.repository';
+import { DEFECT_REPOSITORY } from './defect.repository';
+import { InMemoryDefectRepository } from './in-memory-defect.repository';
 import { Defect } from './defect.types';
 
 const seed: Defect[] = [
@@ -15,6 +15,8 @@ const seed: Defect[] = [
     component: 'Web App / Payslips',
     severity: 'Major',
     priority: 'High',
+    project: 'Payroll',
+    attachments: [{ id: 'A1', fileName: 'trace.log', contentType: 'text/plain', sizeBytes: 12 }],
     reporter: 'Amara Okafor',
     reportedAt: '2026-12-11',
     version: 1,
@@ -31,7 +33,7 @@ describe('DefectsController', () => {
       controllers: [DefectsController],
       providers: [
         DefectsService,
-        { provide: DefectsRepository, useValue: new InMemoryDefectsRepository(seed) },
+        { provide: DEFECT_REPOSITORY, useValue: new InMemoryDefectRepository(seed) },
       ],
     }).compile();
     app = moduleRef.createNestApplication();
@@ -44,8 +46,17 @@ describe('DefectsController', () => {
 
   afterEach(() => app.close());
 
-  it('rejects a request with no user', async () => {
-    await request(app.getHttpServer()).get('/defects/DEF-0141').expect(401);
+  it('rejects an update with no user', async () => {
+    await request(app.getHttpServer()).patch('/defects/DEF-0141').send({ expectedVersion: 1, title: 'X' }).expect(401);
+  });
+
+  it('returns the defect with its attachments', async () => {
+    const res = await request(app.getHttpServer()).get('/defects/DEF-0141').expect(200);
+    expect(res.body.attachments.map((a: { fileName: string }) => a.fileName)).toEqual(['trace.log']);
+  });
+
+  it('answers 404 when the defect does not exist', async () => {
+    await request(app.getHttpServer()).get('/defects/NOPE').expect(404);
   });
 
   it('forbids a reporter from changing severity', async () => {

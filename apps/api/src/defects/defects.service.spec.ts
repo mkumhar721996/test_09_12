@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DefectsService } from './defects.service';
-import { InMemoryDefectsRepository } from './in-memory-defects.repository';
+import { InMemoryDefectRepository } from './in-memory-defect.repository';
 import { Defect, Role } from './defect.types';
 
 const seed = (): Defect[] => [
@@ -16,6 +16,8 @@ const seed = (): Defect[] => [
     component: 'Web App / Payslips',
     severity: 'Major',
     priority: 'High',
+    project: 'Payroll',
+    attachments: [],
     reporter: 'Amara Okafor',
     reportedAt: '2026-12-11',
     version: 1,
@@ -27,6 +29,8 @@ const seed = (): Defect[] => [
     component: 'Web App / Leave requests',
     severity: null,
     priority: null,
+    project: 'Payroll',
+    attachments: [],
     reporter: 'Amara Okafor',
     reportedAt: '2026-12-09',
     version: 1,
@@ -36,7 +40,7 @@ const seed = (): Defect[] => [
 describe('DefectsService', () => {
   let service: DefectsService;
   beforeEach(() => {
-    service = new DefectsService(new InMemoryDefectsRepository(seed()));
+    service = new DefectsService(new InMemoryDefectRepository(seed()));
   });
 
   const allRoles: Role[] = ['reporter', 'developer', 'qa_tester', 'manager_admin'];
