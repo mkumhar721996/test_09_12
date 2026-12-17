@@ -78,7 +78,7 @@ function DefectDetailContent({ id }: { id: string }) {
         <div className="page-body">
           <div className="empty-state">
             <h2 style={{ fontSize: 'var(--font-size-xl)', color: 'var(--color-fg)' }}>Defect not found</h2>
-            <p>No defect has the id {id}. Check the link or look for the defect in the defect list.</p>
+            <p>No defect has the id {id}. Check the link and try again.</p>
           </div>
         </div>
       </div>
