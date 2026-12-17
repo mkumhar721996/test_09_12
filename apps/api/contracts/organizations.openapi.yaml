@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: HR Payroll API - organizations
+  version: 0.1.0
+paths:
+  /organizations/{id}:
+    get:
+      summary: Organization detail with its Fundraising Consultant (read-only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The organization, when it is inside the caller's role scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationDetail'
+        '401':
+          description: No signed-in user
+        '404':
+          description: Unknown organization, or one outside the caller's scope
+components:
+  schemas:
+    FundraisingConsultant:
+      type: object
+      required: [name, email, phone]
+      properties:
+        name: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+    OrganizationDetail:
+      type: object
+      required: [id, name, address, admin, createdBy, createdAt, fundraisingConsultant]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        admin: { type: string }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date }
+        fundraisingConsultant:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/FundraisingConsultant'
