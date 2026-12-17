@@ -18,6 +18,7 @@ export default function OrganizationsPage({
 }) {
   const [state, setState] = useState<State>({ status: 'loading' })
 
+  const openers = useRef(new Map<string, HTMLButtonElement>())
   const latestRequest = useRef(0)
 
   const load = useCallback(() => {
@@ -28,6 +29,12 @@ export default function OrganizationsPage({
       () => request === latestRequest.current && setState({ status: 'error' }),
     )
   }, [])
+
+  // Closing the panel returns focus to the "..." button that opened it.
+  const closePanel = (id: string) => {
+    onClose()
+    openers.current.get(id)?.focus()
+  }
 
   useEffect(() => {
     load()
@@ -66,7 +73,7 @@ export default function OrganizationsPage({
         {state.status === 'ready' && state.organizations.length === 0 && (
           <div className="card">
             <div className="empty-state">
-              <h3>No organizations</h3>
+              <h2>No organizations</h2>
               <p className="reset-margin">There are no organizations to show for your role right now.</p>
             </div>
           </div>
@@ -84,11 +91,15 @@ export default function OrganizationsPage({
                     <li key={org.id} className="list-row org-row" aria-current={open ? 'true' : undefined}>
                       <span className="org-name">{org.name}</span>
                       <button
+                        ref={(el) => {
+                          if (el) openers.current.set(org.id, el)
+                          else openers.current.delete(org.id)
+                        }}
                         className="btn btn-ghost btn-icon"
                         type="button"
                         aria-label={open ? 'Close details' : `Open details for ${org.name}`}
                         title={open ? 'Close details' : 'Open details'}
-                        onClick={() => (open ? onClose() : onSelect(org.id))}
+                        onClick={() => (open ? closePanel(org.id) : onSelect(org.id))}
                       >
                         ...
                       </button>
@@ -99,7 +110,7 @@ export default function OrganizationsPage({
             </div>
             {state.organizations.map(
               (org) =>
-                org.id === selectedId && <OrganizationDetailPanel key={org.id} organization={org} onClose={onClose} />,
+                org.id === selectedId && <OrganizationDetailPanel key={org.id} organization={org} onClose={() => closePanel(org.id)} />,
             )}
           </div>
         )}

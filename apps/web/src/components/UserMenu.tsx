@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function initials(name: string) {
   return name
@@ -11,10 +11,25 @@ function initials(name: string) {
 
 export default function UserMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const firstItem = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (open) firstItem.current?.focus()
+  }, [open])
 
   return (
-    <div className="menu-wrap">
+    <div
+      className="menu-wrap"
+      onKeyDown={(e) => {
+        if (open && e.key === 'Escape') {
+          setOpen(false)
+          trigger.current?.focus()
+        }
+      }}
+    >
       <button
+        ref={trigger}
         className="user-trigger"
         type="button"
         aria-haspopup="menu"
@@ -30,6 +45,7 @@ export default function UserMenu({ name, onSignOut }: { name: string; onSignOut:
       {open && (
         <div className="dropdown-menu" role="menu">
           <button
+            ref={firstItem}
             className="dropdown-item"
             type="button"
             role="menuitem"
