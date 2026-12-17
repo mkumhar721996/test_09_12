@@ -1,7 +1,15 @@
+import { useState } from 'react'
+import AppShell from './components/AppShell'
+import OrganizationsPage from './pages/OrganizationsPage'
+import { useSession } from './session'
+
 export default function App() {
+  const session = useSession()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-900">Web App</h1>
-    </main>
+    <AppShell user={session} onHome={() => setSelectedId(null)}>
+      <OrganizationsPage selectedId={selectedId} onSelect={setSelectedId} onClose={() => setSelectedId(null)} />
+    </AppShell>
   )
 }
