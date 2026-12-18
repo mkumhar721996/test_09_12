@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { AuthenticatedRequest } from '../auth/auth-user';
 import { DefectsController } from './defects.controller';
 import { Defect, DefectRepository } from './defect.types';
@@ -25,7 +25,12 @@ describe('DefectsController', () => {
   const controller = new DefectsController(repo, catalogue);
   const originalTenant = process.env.DEFAULT_TENANT_ID;
 
+  beforeEach(() => {
+    delete process.env.ALLOW_UNAUTHENTICATED;
+  });
+
   afterEach(() => {
+    delete process.env.ALLOW_UNAUTHENTICATED;
     jest.resetAllMocks();
     if (originalTenant === undefined) delete process.env.DEFAULT_TENANT_ID;
     else process.env.DEFAULT_TENANT_ID = originalTenant;
@@ -42,14 +47,31 @@ describe('DefectsController', () => {
     await expect(controller.findOne(withUser(), 'NOPE')).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('reads the defect with the default tenant when no user is present', async () => {
+  it('rejects every route with 401 when no user is present and anonymous access is not enabled', async () => {
+    process.env.DEFAULT_TENANT_ID = 'tenant-env';
+    await expect(controller.findOne({}, 'DEF-1')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(controller.create({}, body)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(controller.options({})).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(repo.findById).not.toHaveBeenCalled();
+    expect(repo.create).not.toHaveBeenCalled();
+    expect(catalogue.list).not.toHaveBeenCalled();
+  });
+
+  it('stays closed when ALLOW_UNAUTHENTICATED is anything but "true"', async () => {
+    process.env.ALLOW_UNAUTHENTICATED = '1';
+    await expect(controller.findOne({}, 'DEF-1')).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('reads the defect with the default tenant when anonymous access is explicitly enabled', async () => {
+    process.env.ALLOW_UNAUTHENTICATED = 'true';
     process.env.DEFAULT_TENANT_ID = 'tenant-env';
     repo.findById.mockResolvedValue(defect);
     await controller.findOne({}, 'DEF-1');
     expect(repo.findById).toHaveBeenCalledWith('tenant-env', 'DEF-1');
   });
 
-  it('fails clearly when there is neither a user nor a default tenant', async () => {
+  it('fails clearly when anonymous access is enabled but there is no default tenant', async () => {
+    process.env.ALLOW_UNAUTHENTICATED = 'true';
     delete process.env.DEFAULT_TENANT_ID;
     await expect(controller.findOne({}, 'DEF-1')).rejects.toBeInstanceOf(InternalServerErrorException);
   });
@@ -64,7 +86,8 @@ describe('DefectsController', () => {
     );
   });
 
-  it('creates without a user using the default tenant and an unauthenticated reporter (AC1)', async () => {
+  it('creates without a user, when anonymous access is enabled, using the default tenant (AC1)', async () => {
+    process.env.ALLOW_UNAUTHENTICATED = 'true';
     process.env.DEFAULT_TENANT_ID = 'tenant-env';
     repo.create.mockResolvedValue(defect);
     await controller.create({}, body);

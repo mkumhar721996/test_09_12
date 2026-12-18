@@ -9,6 +9,7 @@ import {
   Param,
   Post,
   Req,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { AllowedRoles } from '../auth/allowed-roles.decorator';
 import { AuthenticatedRequest, AuthUser } from '../auth/auth-user';
@@ -24,18 +25,22 @@ export interface DefectOptions {
 }
 
 /**
- * The tenant is the signed-in user's. Until the auth story sets `req.user`, the tenant comes from
- * the DEFAULT_TENANT_ID setting (a tenant uuid, required in that case).
+ * Fails closed: a request with no signed-in user gets a 401. The only way past that is the explicit
+ * opt-in ALLOW_UNAUTHENTICATED=true (interim/dev only, off by default; never set it in production),
+ * which uses the DEFAULT_TENANT_ID tenant uuid.
  */
 function tenantOf(req: AuthenticatedRequest): string {
-  const tenantId = req.user?.tenantId ?? process.env.DEFAULT_TENANT_ID;
+  if (req.user) return req.user.tenantId;
+  if (process.env.ALLOW_UNAUTHENTICATED !== 'true') {
+    throw new UnauthorizedException('Sign in to use defects.');
+  }
+  const tenantId = process.env.DEFAULT_TENANT_ID;
   if (!tenantId) {
     throw new InternalServerErrorException('No tenant: there is no signed-in user and DEFAULT_TENANT_ID is not set.');
   }
   return tenantId;
 }
 
-/** Roles are enforced as soon as a user is present; without one the request proceeds (interim). */
 function ensureEditor(user: AuthUser | undefined): void {
   if (user && !user.roles.some((role) => EDITOR_ROLES.includes(role))) {
     throw new ForbiddenException('Your role cannot report defects.');
@@ -52,9 +57,10 @@ export class DefectsController {
   @Post()
   @AllowedRoles(...EDITOR_ROLES)
   async create(@Req() req: AuthenticatedRequest, @Body() body: unknown): Promise<Defect> {
+    const tenantId = tenantOf(req);
     ensureEditor(req.user);
     const input = validateNewDefect(body);
-    return this.repository.create(tenantOf(req), req.user?.sub ?? 'unauthenticated', input);
+    return this.repository.create(tenantId, req.user?.sub ?? 'unauthenticated', input);
   }
 
   // Declared before ':id' so "options" is not read as a defect id.

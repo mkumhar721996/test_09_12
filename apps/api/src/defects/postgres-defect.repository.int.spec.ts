@@ -14,12 +14,15 @@ d('PostgresDefectRepository (database)', () => {
 
   beforeAll(async () => {
     pool = new Pool({ connectionString: process.env.DATABASE_URL });
-    const sql = readFileSync(join(__dirname, '../../migrations/0002_defects.sql'), 'utf8');
-    await pool.query(sql.split('-- Down')[0].replace('-- Up', ''));
+    // findById reads defect_attachments (0001) as well as defects (0002).
+    for (const file of ['0001_defect_attachments.sql', '0002_defects.sql']) {
+      const sql = readFileSync(join(__dirname, '../../migrations', file), 'utf8');
+      await pool.query(sql.split('-- Down')[0].replace('-- Up', ''));
+    }
   });
 
   afterAll(async () => {
-    await pool.query('DROP TABLE IF EXISTS defects');
+    await pool.query('DROP TABLE IF EXISTS defects, defect_attachments');
     await pool.end();
   });
 
