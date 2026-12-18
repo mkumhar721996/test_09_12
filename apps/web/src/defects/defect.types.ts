@@ -13,5 +13,6 @@ export interface Defect {
   priority: string | null
   project: string
   component: string | null
+  status: string
   attachments: DefectAttachment[]
 }

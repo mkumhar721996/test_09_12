@@ -5,8 +5,12 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
+import { isAllowedTransition, isDefectStatus } from './defect-status';
 import {
+  ChangeStatusInput,
   Defect,
   DefectRepository,
   PRIORITIES,
@@ -51,6 +55,33 @@ export class DefectsService {
     }
     if (input.severity !== undefined) next.severity = input.severity;
     if (input.priority !== undefined) next.priority = input.priority;
+    if (!(await this.repository.save(next, defect.version))) {
+      throw new ConflictException('The defect was changed by someone else');
+    }
+    return next;
+  }
+
+  async changeStatus(id: string, actor: { sub?: string }, input: ChangeStatusInput): Promise<Defect> {
+    const defect = await this.get(id);
+    if (!actor.sub) throw new UnauthorizedException();
+    if (!Number.isInteger(input.expectedVersion)) {
+      throw new BadRequestException('expectedVersion is required');
+    }
+    const to = input.to;
+    if (!isDefectStatus(to)) throw new BadRequestException('to is not a known status');
+    if (!isAllowedTransition(defect.status, to)) {
+      throw new UnprocessableEntityException(`A defect cannot move from ${defect.status} to ${to}`);
+    }
+    if (input.expectedVersion !== defect.version) {
+      throw new ConflictException('The defect was changed by someone else');
+    }
+
+    const next: Defect = {
+      ...defect,
+      status: to,
+      version: defect.version + 1,
+      history: [...defect.history, { from: defect.status, to, actorId: actor.sub, at: new Date().toISOString() }],
+    };
     if (!(await this.repository.save(next, defect.version))) {
       throw new ConflictException('The defect was changed by someone else');
     }

@@ -133,6 +133,7 @@ function DefectDetailContent({ id, toast }: { id: string; toast?: string }) {
       <div className="page-body">
         <section className="card" aria-label="Details">
           <dl className="stack" style={{ margin: 0, gap: 'var(--density-gap)' }}>
+            <Field label="Status" value={defect.status} />
             <Field label="Title" value={defect.title} />
             <Field label="Description" value={defect.description} />
             <Field label="Severity" value={defect.severity} />

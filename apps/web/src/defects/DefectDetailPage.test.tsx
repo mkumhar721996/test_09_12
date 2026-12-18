@@ -34,6 +34,7 @@ const base: Defect = {
   priority: 'Medium',
   project: 'Payroll portal',
   component: 'Auth',
+  status: 'In Progress',
   attachments: [
     { id: 'a1', fileName: 'trace.log', contentType: 'text/plain', sizeBytes: 2048 },
     { id: 'a2', fileName: 'shot.png', contentType: 'image/png', sizeBytes: 1048576 },
@@ -54,6 +55,13 @@ describe('DefectDetailPage', () => {
     expect(screen.getByText('Auth')).toBeInTheDocument()
     expect(screen.getByText('High')).toBeInTheDocument()
     expect(calls).toEqual(['DEF-1'])
+  })
+
+  it('shows the current status (AC 7)', async () => {
+    mocked.mockResolvedValue(base)
+    render(<DefectDetailPage id="DEF-1" />)
+    expect(await screen.findByText('Status')).toBeInTheDocument()
+    expect(screen.getByText('In Progress')).toBeInTheDocument()
   })
 
   it('lists attachments (AC 2)', async () => {
