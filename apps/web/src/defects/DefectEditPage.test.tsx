@@ -17,6 +17,7 @@ const baseDefect = {
   reporter: 'Amara Okafor',
   reportedAt: '2026-12-11',
   version: 1,
+  status: 'New',
 }
 
 function mockApi(role: string, opts: { patch?: (body: Json) => Response | Promise<Response>; defect?: Json } = {}) {

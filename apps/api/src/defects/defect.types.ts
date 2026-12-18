@@ -1,3 +1,6 @@
+import { DefectStatus } from './defect-status';
+
+export type { DefectStatus };
 export type Role = 'reporter' | 'developer' | 'qa_tester' | 'manager_admin';
 export const SEVERITIES = ['Critical', 'Major', 'Minor', 'Trivial'] as const;
 export const PRIORITIES = ['Critical', 'High', 'Medium', 'Low'] as const;
@@ -26,6 +29,21 @@ export interface Defect {
   reporter: string;
   reportedAt: string;
   version: number;
+  status: DefectStatus;
+  history: StatusChange[];
+}
+
+export interface StatusChange {
+  from: DefectStatus;
+  to: DefectStatus;
+  actorId: string;
+  /** ISO-8601 UTC timestamp. */
+  at: string;
+}
+
+export interface ChangeStatusInput {
+  to: string;
+  expectedVersion: number;
 }
 
 export interface UpdateDefectInput {
