@@ -1,12 +1,19 @@
 import { Module } from '@nestjs/common';
+import { Pool } from 'pg';
 import { DEFECT_REPOSITORY } from './defect.repository';
 import { DefectsController } from './defects.controller';
-import { InMemoryDefectRepository } from './in-memory-defect.repository';
+import { PostgresDefectRepository } from './postgres-defect.repository';
+import { PROJECT_CATALOGUE, PostgresProjectCatalogue } from './project-catalogue';
 
-// TEMPORARY: the repository is an empty in-memory stub (no seed or write path yet), so
-// GET /defects/:id returns 404 until defect creation/persistence lands in a sibling story.
+// The pool connects lazily, on the first query. Both providers share it.
+const POOL = Symbol('DEFECTS_POOL');
+
 @Module({
   controllers: [DefectsController],
-  providers: [{ provide: DEFECT_REPOSITORY, useFactory: () => new InMemoryDefectRepository() }],
+  providers: [
+    { provide: POOL, useFactory: () => new Pool({ connectionString: process.env.DATABASE_URL }) },
+    { provide: DEFECT_REPOSITORY, inject: [POOL], useFactory: (pool: Pool) => new PostgresDefectRepository(pool) },
+    { provide: PROJECT_CATALOGUE, inject: [POOL], useFactory: (pool: Pool) => new PostgresProjectCatalogue(pool) },
+  ],
 })
 export class DefectsModule {}
