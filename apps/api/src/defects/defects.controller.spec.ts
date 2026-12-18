@@ -1,30 +1,92 @@
-import { NotFoundException } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import { DefectsController } from './defects.controller';
-import { Defect, DefectRepository } from './defect.types';
+import { DefectsService } from './defects.service';
+import { DEFECT_REPOSITORY } from './defect.repository';
+import { InMemoryDefectRepository } from './in-memory-defect.repository';
+import { Defect } from './defect.types';
 
-const defect: Defect = {
-  id: 'DEF-1',
-  title: 'Login fails',
-  description: 'Cannot log in',
-  severity: null,
-  priority: 'High',
-  project: 'Payroll',
-  component: null,
-  attachments: [{ id: 'A1', fileName: 'trace.log', contentType: 'text/plain', sizeBytes: 12 }],
-};
+const seed: Defect[] = [
+  {
+    id: 'DEF-0141',
+    title: 'Old title',
+    description: 'Body',
+    component: 'Web App / Payslips',
+    severity: 'Major',
+    priority: 'High',
+    project: 'Payroll',
+    attachments: [{ id: 'A1', fileName: 'trace.log', contentType: 'text/plain', sizeBytes: 12 }],
+    reporter: 'Amara Okafor',
+    reportedAt: '2026-12-11',
+    version: 1,
+  },
+];
 
 describe('DefectsController', () => {
-  const repo = { findById: jest.fn() } as jest.Mocked<DefectRepository>;
-  const controller = new DefectsController(repo);
+  let app: INestApplication;
+  let role: string | undefined;
 
-  it('returns the defect with its attachments', async () => {
-    repo.findById.mockResolvedValue(defect);
-    await expect(controller.findOne('DEF-1')).resolves.toEqual(defect);
-    expect(repo.findById).toHaveBeenCalledWith('DEF-1');
+  beforeEach(async () => {
+    role = undefined;
+    const moduleRef = await Test.createTestingModule({
+      controllers: [DefectsController],
+      providers: [
+        DefectsService,
+        { provide: DEFECT_REPOSITORY, useValue: new InMemoryDefectRepository(seed) },
+      ],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    app.use((req: { user?: { role: string } }, _res: unknown, next: () => void) => {
+      if (role) req.user = { role };
+      next();
+    });
+    await app.init();
   });
 
-  it('throws not found when the defect does not exist', async () => {
-    repo.findById.mockResolvedValue(null);
-    await expect(controller.findOne('NOPE')).rejects.toBeInstanceOf(NotFoundException);
+  afterEach(() => app.close());
+
+  it('rejects an update with no user', async () => {
+    await request(app.getHttpServer()).patch('/defects/DEF-0141').send({ expectedVersion: 1, title: 'X' }).expect(401);
+  });
+
+  it('returns the defect with its attachments', async () => {
+    const res = await request(app.getHttpServer()).get('/defects/DEF-0141').expect(200);
+    expect(res.body.attachments.map((a: { fileName: string }) => a.fileName)).toEqual(['trace.log']);
+  });
+
+  it('answers 404 when the defect does not exist', async () => {
+    await request(app.getHttpServer()).get('/defects/NOPE').expect(404);
+  });
+
+  it('forbids a reporter from changing severity', async () => {
+    role = 'reporter';
+    await request(app.getHttpServer())
+      .patch('/defects/DEF-0141')
+      .send({ expectedVersion: 1, severity: 'Trivial' })
+      .expect(403);
+  });
+
+  it('lets a QA/Tester change the title and returns the new version', async () => {
+    role = 'qa_tester';
+    const res = await request(app.getHttpServer())
+      .patch('/defects/DEF-0141')
+      .send({ expectedVersion: 1, title: 'New title' })
+      .expect(200);
+    expect(res.body.version).toBe(2);
+    const read = await request(app.getHttpServer()).get('/defects/DEF-0141').expect(200);
+    expect(read.body.title).toBe('New title');
+  });
+
+  it('returns the signed-in role from the session route', async () => {
+    role = 'developer';
+    const res = await request(app.getHttpServer()).get('/defects/session').expect(200);
+    expect(res.body).toEqual({ role: 'developer' });
+  });
+
+  it('answers 409 for a stale version', async () => {
+    role = 'qa_tester';
+    await request(app.getHttpServer()).patch('/defects/DEF-0141').send({ expectedVersion: 1, title: 'A' });
+    await request(app.getHttpServer()).patch('/defects/DEF-0141').send({ expectedVersion: 1, title: 'B' }).expect(409);
   });
 });

@@ -96,6 +96,19 @@ describe('DefectDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 
+  it('offers an Edit defect link to the edit page', async () => {
+    mocked.mockResolvedValue(base)
+    render(<DefectDetailPage id="DEF-1" />)
+    const link = await screen.findByRole('button', { name: 'Edit defect' })
+    expect(link).toHaveAttribute('href', '/defects/DEF-1/edit')
+  })
+
+  it('shows the toast it is given', async () => {
+    mocked.mockResolvedValue(base)
+    render(<DefectDetailPage id="DEF-1" toast="Changes to DEF-1 saved" />)
+    expect(await screen.findByText('Changes to DEF-1 saved')).toBeInTheDocument()
+  })
+
   it('shows a skeleton while loading', () => {
     mocked.mockReturnValue(new Promise(() => {}))
     const { container } = render(<DefectDetailPage id="DEF-1" />)

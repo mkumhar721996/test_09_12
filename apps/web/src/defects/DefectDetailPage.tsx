@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import iconsUrl from '../../design/icons.svg'
 import { DefectNotFoundError, fetchDefect } from './defect-api'
 import type { Defect } from './defect.types'
+import { navigate } from '../navigate'
 
 type LoadState =
   | { status: 'loading' }
@@ -39,7 +40,7 @@ function Field({ label, value }: { label: string; value: string | null }) {
   )
 }
 
-function DefectDetailContent({ id }: { id: string }) {
+function DefectDetailContent({ id, toast }: { id: string; toast?: string }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -101,6 +102,7 @@ function DefectDetailContent({ id }: { id: string }) {
   }
 
   const { defect } = state
+  const editPath = `/defects/${encodeURIComponent(defect.id)}/edit`
   return (
     <div className="page">
       <div className="page-header">
@@ -114,6 +116,19 @@ function DefectDetailContent({ id }: { id: string }) {
             {defect.id}
           </span>
         </h1>
+        <div className="page-actions">
+          <a
+            className="btn btn-secondary"
+            href={editPath}
+            role="button"
+            onClick={(e) => {
+              e.preventDefault()
+              navigate(editPath)
+            }}
+          >
+            Edit defect
+          </a>
+        </div>
       </div>
       <div className="page-body">
         <section className="card" aria-label="Details">
@@ -148,10 +163,15 @@ function DefectDetailContent({ id }: { id: string }) {
           )}
         </section>
       </div>
+      {toast && (
+        <div className="toast" role="status">
+          <span>{toast}</span>
+        </div>
+      )}
     </div>
   )
 }
 
-export default function DefectDetailPage({ id }: { id: string }) {
-  return <DefectDetailContent key={id} id={id} />
+export default function DefectDetailPage({ id, toast }: { id: string; toast?: string }) {
+  return <DefectDetailContent key={id} id={id} toast={toast} />
 }

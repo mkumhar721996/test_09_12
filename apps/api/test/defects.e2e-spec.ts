@@ -19,6 +19,9 @@ describe('Defects (e2e)', () => {
         project: 'P1',
         component: 'C1',
         attachments: [{ id: 'A1', fileName: 'one.log', contentType: 'text/plain', sizeBytes: 1 }],
+        reporter: 'R1',
+        reportedAt: '2026-12-01',
+        version: 1,
       },
       {
         id: 'DEF-2',
@@ -29,6 +32,9 @@ describe('Defects (e2e)', () => {
         project: 'P2',
         component: null,
         attachments: [{ id: 'A2', fileName: 'two.log', contentType: 'text/plain', sizeBytes: 2 }],
+        reporter: 'R2',
+        reportedAt: '2026-12-02',
+        version: 1,
       },
     ]);
     const mod = await Test.createTestingModule({ imports: [AppModule] })
