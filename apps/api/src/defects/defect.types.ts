@@ -1,3 +1,6 @@
+export const DEFECT_SEVERITIES = ['Critical', 'Major', 'Minor', 'Trivial'] as const;
+export const DEFECT_PRIORITIES = ['High', 'Medium', 'Low'] as const;
+
 export interface DefectAttachment {
   id: string;
   fileName: string;
@@ -16,6 +19,16 @@ export interface Defect {
   attachments: DefectAttachment[];
 }
 
+export interface NewDefect {
+  title: string;
+  description: string;
+  project: string;
+  component: string;
+  severity: string | null;
+  priority: string | null;
+}
+
 export interface DefectRepository {
-  findById(id: string): Promise<Defect | null>;
+  findById(tenantId: string, id: string): Promise<Defect | null>;
+  create(tenantId: string, reportedBy: string, input: NewDefect): Promise<Defect>;
 }

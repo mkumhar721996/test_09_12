@@ -1,3 +1,4 @@
+import DefectCreatePage from './defects/DefectCreatePage'
 import DefectDetailPage from './defects/DefectDetailPage'
 
 const DEFECT_ROUTE = /^\/defects\/([^/]+)$/
@@ -13,6 +14,14 @@ function decodeSegment(segment: string): string {
 }
 
 export default function App() {
+  // Before DEFECT_ROUTE, which would read "new" as a defect id.
+  if (window.location.pathname === '/defects/new') {
+    return (
+      <main className="app-content">
+        <DefectCreatePage />
+      </main>
+    )
+  }
   const match = DEFECT_ROUTE.exec(window.location.pathname)
   if (match) {
     return (
