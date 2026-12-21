@@ -97,6 +97,12 @@ export class PostgresAttachmentsRepository implements AttachmentsRepository {
     });
   }
 
+  removeAllForDefect(tenantId: string, defectId: string): Promise<void> {
+    return this.inTenant(tenantId, async (client) => {
+      await client.query('DELETE FROM defect_attachments WHERE defect_id = $1', [defectId]);
+    });
+  }
+
   private async sumBytes(client: PoolClient, defectId: string): Promise<number> {
     const { rows } = await client.query<{ total: string }>(
       'SELECT COALESCE(SUM(size_bytes), 0) AS total FROM defect_attachments WHERE defect_id = $1',

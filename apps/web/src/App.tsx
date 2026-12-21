@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
 import DefectEditPage from './defects/DefectEditPage'
+import DefectListPage from './defects/DefectListPage'
+import LogDefectPage from './defects/LogDefectPage'
+import type { Defect } from './defects/defects-api'
 import { navigate } from './navigate'
 
 const DEFECT_ROUTE = /^\/defects\/([^/]+)(\/edit)?$/
@@ -19,6 +22,7 @@ function decodeSegment(segment: string): string {
 export default function App() {
   const [path, setPath] = useState(window.location.pathname)
   const [toast, setToast] = useState<string>()
+  const [logged, setLogged] = useState<Defect>()
 
   useEffect(() => {
     const onChange = () => setPath(window.location.pathname)
@@ -31,6 +35,27 @@ export default function App() {
     const timer = setTimeout(() => setToast(undefined), TOAST_MS)
     return () => clearTimeout(timer)
   }, [toast])
+
+  // Matched before DEFECT_ROUTE, which would read "new" as a defect id.
+  if (path === '/defects/new') {
+    return (
+      <main className="app-content">
+        <LogDefectPage
+          onLogged={(defect) => {
+            setLogged(defect)
+            navigate('/defects')
+          }}
+        />
+      </main>
+    )
+  }
+  if (path === '/defects') {
+    return (
+      <main className="app-content">
+        <DefectListPage logged={logged} />
+      </main>
+    )
+  }
 
   const match = DEFECT_ROUTE.exec(path)
   if (match) {

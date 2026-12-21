@@ -3,6 +3,87 @@ info:
   title: HR Payroll API
   version: 0.1.0
 paths:
+  /defects:
+    get:
+      summary: List the defects of the caller's projects, newest first
+      responses:
+        '200':
+          description: The defects
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Defect' }
+        '401':
+          description: Not signed in
+    post:
+      summary: Log a defect with its attachments in one request
+      description: >
+        Validates every field and file before anything is stored. A repeated clientRequestId from
+        the same user returns the defect already logged (200) instead of a second one.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description, projectId, component, clientRequestId]
+              properties:
+                title: { type: string, maxLength: 120 }
+                description: { type: string }
+                projectId: { type: string }
+                component: { type: string }
+                clientRequestId: { type: string }
+                files:
+                  type: array
+                  maxItems: 5
+                  items: { type: string, format: binary }
+      responses:
+        '201':
+          description: The defect was logged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Defect' }
+        '200':
+          description: The same clientRequestId was already logged; that defect is returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Defect' }
+        '400':
+          description: A required field is blank, or the component is not in the project
+        '401':
+          description: Not signed in
+        '403':
+          description: The caller is not a member of the project
+        '422':
+          description: The project has no components, there are more than 5 files, or a file failed (code attachment_failed, with files)
+  /defects/log-options:
+    get:
+      summary: Projects, components of the member projects, and the reporter name for the log form
+      responses:
+        '200':
+          description: The options
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reporter, projects]
+                properties:
+                  reporter: { type: string }
+                  projects:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, member, components]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        member: { type: boolean }
+                        components:
+                          type: array
+                          items: { type: string }
+        '401':
+          description: Not signed in
   /defects/{id}:
     get:
       summary: Get one defect with its attachment metadata
@@ -31,6 +112,7 @@ components:
       required: [id, title, description, severity, priority, project, component, attachments]
       properties:
         id: { type: string }
+        displayId: { type: string }
         title: { type: string }
         description: { type: string }
         severity: { type: string, nullable: true }

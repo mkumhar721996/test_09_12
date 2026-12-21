@@ -88,6 +88,20 @@ describe('evaluateUpload', () => {
     expect(r.accepted).toEqual([1]);
   });
 
+  it('accepts PDF, Word, Excel and text files (AC 18)', () => {
+    const names = ['a.pdf', 'a.doc', 'a.docx', 'a.xls', 'a.xlsx', 'a.txt'];
+    expect(evaluateUpload(names.map((name) => ({ name, size: 1 })), 0).accepted).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('rejects a file just over 10 MB for size (AC 16)', () => {
+    expect(evaluateUpload([{ name: 'a.png', size: 10 * MB + 1 }], 0).rejected[0].reason).toBe('size');
+  });
+
+  it('names Word and Excel in the type message', () => {
+    const r = evaluateUpload([{ name: 'x.exe', size: 1 }], 0);
+    expect(r.rejected[0].message).toContain('Word, Excel');
+  });
+
   it('counts accepted files in order toward the running total', () => {
     const r = evaluateUpload(
       [

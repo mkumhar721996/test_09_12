@@ -1,7 +1,28 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+  Res,
+  UploadedFiles,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
+import { MAX_FILE_BYTES, MAX_FILES_PER_DEFECT } from '../attachments/attachment-rules';
+import { CappedMemoryStorage } from '../attachments/capped-memory-storage';
+import { AuthenticatedRequest, AuthUser } from '../auth/auth-user';
+import { RolesGuard } from '../auth/roles.guard';
 import { CurrentUser } from './current-user';
-import { Defect, Role, UpdateDefectInput } from './defect.types';
-import { DefectsService } from './defects.service';
+import { CreateDefectInput, Defect, Role, UpdateDefectInput } from './defect.types';
+import { DefectsService, LogOptions } from './defects.service';
+
+// Reaching RolesGuard means the request is authenticated, so `user` is set.
+const userOf = (req: AuthenticatedRequest): AuthUser => req.user as AuthUser;
 
 @Controller('defects')
 export class DefectsController {
@@ -11,6 +32,40 @@ export class DefectsController {
   @Get('session')
   session(@CurrentUser() user: { role: Role }): { role: Role } {
     return user;
+  }
+
+  // `log-options` and the list are declared before `:id` so they are not read as a defect id.
+  @Get('log-options')
+  @UseGuards(RolesGuard)
+  logOptions(@Req() req: AuthenticatedRequest): Promise<LogOptions> {
+    return this.defects.logOptions(userOf(req));
+  }
+
+  @Get()
+  @UseGuards(RolesGuard)
+  list(@Req() req: AuthenticatedRequest): Promise<Defect[]> {
+    return this.defects.list(userOf(req));
+  }
+
+  // One extra file slot so a sixth file reaches the service and is refused with a message.
+  @Post()
+  @UseGuards(RolesGuard)
+  @UseInterceptors(
+    FilesInterceptor('files', MAX_FILES_PER_DEFECT + 1, {
+      storage: new CappedMemoryStorage(MAX_FILE_BYTES + 1),
+      limits: { files: MAX_FILES_PER_DEFECT + 1 },
+    }),
+  )
+  async create(
+    @Req() req: AuthenticatedRequest,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body: CreateDefectInput,
+    @UploadedFiles() files: Express.Multer.File[] = [],
+  ): Promise<Defect> {
+    // The reporter always comes from the signed-in user, never from the body.
+    const { defect, created } = await this.defects.create(userOf(req), body, files);
+    res.status(created ? 201 : 200);
+    return defect;
   }
 
   @Get(':id')

@@ -6,6 +6,8 @@ export type Priority = (typeof PRIORITIES)[number]
 
 export interface Defect {
   id: string
+  displayId?: string
+  project?: string
   title: string
   description: string
   component: string

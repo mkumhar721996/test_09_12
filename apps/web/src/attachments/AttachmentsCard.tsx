@@ -7,10 +7,10 @@ import {
   type AttachmentList,
   type RejectedFile,
 } from './attachmentsApi'
+import { ACCEPT } from './attachment-rules'
 import './attachments.css'
 
 const MB = 1_048_576
-const ACCEPT = '.png,.jpg,.jpeg,.gif,.webp,.log,.txt,.pdf,image/*,text/plain,application/pdf'
 const TOAST_MS = 4000
 
 type LoadState = 'loading' | 'ready' | 'failed'
@@ -113,7 +113,7 @@ export function AttachmentsCard({ defectId, canEdit }: { defectId: string; canEd
         </h2>
       </div>
       <p className="att-limits text-muted text-sm">
-        Images (PNG, JPG, GIF, WebP), logs, text files and PDFs. Up to 10 MB per file and 50 MB per defect.
+        Images (PNG, JPG, GIF, WebP), logs, text files, PDFs, Word and Excel. Up to 10 MB per file and 50 MB per defect.
       </p>
 
       {state === 'loading' && (

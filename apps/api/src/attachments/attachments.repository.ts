@@ -35,4 +35,6 @@ export interface AttachmentsRepository {
   ): Promise<InsertResult>;
   /** Resolves false when no such attachment exists on the defect. */
   remove(tenantId: string, defectId: string, attachmentId: string): Promise<boolean>;
+  /** Drops every attachment of a defect; used to undo an upload when the defect is not created. */
+  removeAllForDefect(tenantId: string, defectId: string): Promise<void>;
 }

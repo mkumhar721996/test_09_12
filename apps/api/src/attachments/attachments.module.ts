@@ -8,6 +8,7 @@ import { PostgresAttachmentsRepository } from './postgres-attachments.repository
 
 @Module({
   controllers: [AttachmentsController],
+  exports: [AttachmentsService],
   providers: [
     AttachmentsService,
     RolesGuard,

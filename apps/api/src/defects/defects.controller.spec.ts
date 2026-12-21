@@ -1,6 +1,12 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { ATTACHMENTS_REPOSITORY } from '../attachments/attachments.repository';
+import { AttachmentsService } from '../attachments/attachments.service';
+import { InMemoryAttachmentsRepository } from '../attachments/in-memory-attachments.repository';
+import { RolesGuard } from '../auth/roles.guard';
+import { InMemoryProjectsDirectory } from './in-memory-projects-directory';
+import { PROJECTS_DIRECTORY } from './projects-directory';
 import { DefectsController } from './defects.controller';
 import { DefectsService } from './defects.service';
 import { DEFECT_REPOSITORY } from './defect.repository';
@@ -33,7 +39,11 @@ describe('DefectsController', () => {
       controllers: [DefectsController],
       providers: [
         DefectsService,
+        AttachmentsService,
+        RolesGuard,
         { provide: DEFECT_REPOSITORY, useValue: new InMemoryDefectRepository(seed) },
+        { provide: PROJECTS_DIRECTORY, useValue: new InMemoryProjectsDirectory() },
+        { provide: ATTACHMENTS_REPOSITORY, useValue: new InMemoryAttachmentsRepository() },
       ],
     }).compile();
     app = moduleRef.createNestApplication();

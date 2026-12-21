@@ -15,11 +15,9 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { AllowedRoles } from '../auth/allowed-roles.decorator';
 import { AuthenticatedRequest, AuthUser } from '../auth/auth-user';
 import { RolesGuard } from '../auth/roles.guard';
-import { MAX_FILE_BYTES } from './attachment-rules';
+import { MAX_FILE_BYTES, MAX_FILES_PER_DEFECT } from './attachment-rules';
 import { AttachmentListDto, AttachmentsService, UploadResultDto } from './attachments.service';
 import { CappedMemoryStorage } from './capped-memory-storage';
-
-const MAX_FILES_PER_REQUEST = 5;
 
 const EDITOR_ROLES = ['Reporter', 'Developer', 'QA/Tester', 'Manager/Admin'];
 
@@ -44,9 +42,9 @@ export class AttachmentsController {
   @Post()
   @AllowedRoles(...EDITOR_ROLES)
   @UseInterceptors(
-    FilesInterceptor('files', MAX_FILES_PER_REQUEST, {
+    FilesInterceptor('files', MAX_FILES_PER_DEFECT, {
       storage: new CappedMemoryStorage(MAX_FILE_BYTES + 1),
-      limits: { files: MAX_FILES_PER_REQUEST },
+      limits: { files: MAX_FILES_PER_DEFECT },
     }),
   )
   upload(
