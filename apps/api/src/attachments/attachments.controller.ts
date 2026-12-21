@@ -15,6 +15,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { AllowedRoles } from '../auth/allowed-roles.decorator';
 import { AuthenticatedRequest, AuthUser } from '../auth/auth-user';
 import { RolesGuard } from '../auth/roles.guard';
+import { DefectAccess } from '../defects/defect-access';
 import { MAX_FILE_BYTES, MAX_FILES_PER_DEFECT } from './attachment-rules';
 import { AttachmentListDto, AttachmentsService, UploadResultDto } from './attachments.service';
 import { CappedMemoryStorage } from './capped-memory-storage';
@@ -27,13 +28,19 @@ const userOf = (req: AuthenticatedRequest): AuthUser => req.user as AuthUser;
 @Controller('defects/:defectId/attachments')
 @UseGuards(RolesGuard)
 export class AttachmentsController {
-  constructor(private readonly attachments: AttachmentsService) {}
+  constructor(
+    private readonly attachments: AttachmentsService,
+    private readonly access: DefectAccess,
+  ) {}
 
+  // Every route first proves the caller may see the defect (404 otherwise), so a defect id alone
+  // never reaches another project's or tenant's files.
   @Get()
-  list(
+  async list(
     @Req() req: AuthenticatedRequest,
     @Param('defectId', ParseUUIDPipe) defectId: string,
   ): Promise<AttachmentListDto> {
+    await this.access.require(userOf(req), defectId);
     return this.attachments.list(userOf(req), defectId);
   }
 
@@ -47,22 +54,24 @@ export class AttachmentsController {
       limits: { files: MAX_FILES_PER_DEFECT },
     }),
   )
-  upload(
+  async upload(
     @Req() req: AuthenticatedRequest,
     @Param('defectId', ParseUUIDPipe) defectId: string,
     @UploadedFiles() files: Express.Multer.File[] = [],
   ): Promise<UploadResultDto> {
+    await this.access.require(userOf(req), defectId);
     return this.attachments.upload(userOf(req), defectId, files);
   }
 
   @Delete(':attachmentId')
   @HttpCode(204)
   @AllowedRoles(...EDITOR_ROLES)
-  remove(
+  async remove(
     @Req() req: AuthenticatedRequest,
     @Param('defectId', ParseUUIDPipe) defectId: string,
     @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
   ): Promise<void> {
+    await this.access.require(userOf(req), defectId);
     return this.attachments.remove(userOf(req), defectId, attachmentId);
   }
 }

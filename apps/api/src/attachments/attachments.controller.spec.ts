@@ -8,8 +8,27 @@ import { ATTACHMENTS_REPOSITORY } from './attachments.repository';
 import { AttachmentsService } from './attachments.service';
 import { InMemoryAttachmentsRepository } from './in-memory-attachments.repository';
 import { RolesGuard } from '../auth/roles.guard';
+import { DefectAccess } from '../defects/defect-access';
+import { DEFECT_REPOSITORY } from '../defects/defect.repository';
+import { Defect } from '../defects/defect.types';
+import { InMemoryDefectRepository } from '../defects/in-memory-defect.repository';
+import { PROJECTS_DIRECTORY } from '../defects/projects-directory';
 
 const defectId = '11111111-1111-1111-1111-111111111111';
+const defect: Defect = {
+  id: defectId,
+  title: 'Cart total wrong',
+  description: 'The total ignores the discount.',
+  severity: null,
+  priority: null,
+  project: 'Checkout web',
+  projectId: 'checkout',
+  component: 'Cart',
+  attachments: [],
+  reporter: 'Amara Okafor',
+  reportedAt: '2026-12-11',
+  version: 1,
+};
 const url = `/defects/${defectId}/attachments`;
 const tenantId = 'tenant-a';
 
@@ -25,7 +44,23 @@ describe('AttachmentsController', () => {
     repo = new InMemoryAttachmentsRepository();
     const mod = await Test.createTestingModule({
       controllers: [AttachmentsController],
-      providers: [AttachmentsService, RolesGuard, { provide: ATTACHMENTS_REPOSITORY, useValue: repo }],
+      providers: [
+        AttachmentsService,
+        DefectAccess,
+        RolesGuard,
+        { provide: ATTACHMENTS_REPOSITORY, useValue: repo },
+        { provide: DEFECT_REPOSITORY, useValue: new InMemoryDefectRepository([defect]) },
+        {
+          provide: PROJECTS_DIRECTORY,
+          // Only tenant-a's project exists; another tenant's directory lists nothing.
+          useValue: {
+            listForUser: async (tenant: string, sub: string) =>
+              tenant === tenantId
+                ? [{ id: 'checkout', name: 'Checkout web', components: ['Cart'], member: sub === 'Amara Okafor' }]
+                : [],
+          },
+        },
+      ],
     }).compile();
     app = mod.createNestApplication();
     // Stands in for the auth story's validated-JWT middleware.
@@ -129,7 +164,39 @@ describe('AttachmentsController', () => {
   it('does not show one tenant the attachments of another', async () => {
     await upload('Reporter', ['a.txt', Buffer.from('a')]).expect(201);
     const res = await request(app.getHttpServer()).get(url).set('x-test-user', asRole('Reporter', 'tenant-b'));
-    expect(res.body.items).toEqual([]);
+    expect(res.statusCode).toBe(404);
+    expect(res.body.items).toBeUndefined();
+  });
+
+  it('answers 404 on every route to a user who is not a member of the defect project', async () => {
+    const seeded = await repo.insertMany(tenantId, defectId, 'x', [
+      { fileName: 'a.txt', contentType: 'text/plain', content: Buffer.from('a') },
+    ], () => [0]);
+    const outsider = JSON.stringify({ sub: 'outsider', tenantId, roles: ['Manager/Admin'] });
+    const insert = jest.spyOn(repo, 'insertMany');
+    const remove = jest.spyOn(repo, 'remove');
+    insert.mockClear();
+
+    await request(app.getHttpServer()).get(url).set('x-test-user', outsider).expect(404);
+    await request(app.getHttpServer())
+      .post(url)
+      .set('x-test-user', outsider)
+      .attach('files', Buffer.from('b'), 'b.txt')
+      .expect(404);
+    await request(app.getHttpServer())
+      .delete(`${url}/${seeded.attached[0].id}`)
+      .set('x-test-user', outsider)
+      .expect(404);
+
+    expect(insert).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 for a defect id that does not exist', async () => {
+    await request(app.getHttpServer())
+      .get('/defects/33333333-3333-3333-3333-333333333333/attachments')
+      .set('x-test-user', asRole('Reporter'))
+      .expect(404);
   });
 
   it('answers 404 when removing an attachment that does not exist', async () => {

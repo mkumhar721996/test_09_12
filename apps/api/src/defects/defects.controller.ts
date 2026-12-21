@@ -18,6 +18,7 @@ import { CappedMemoryStorage } from '../attachments/capped-memory-storage';
 import { AuthenticatedRequest, AuthUser } from '../auth/auth-user';
 import { RolesGuard } from '../auth/roles.guard';
 import { CurrentUser } from './current-user';
+import { DefectAccess } from './defect-access';
 import { CreateDefectInput, Defect, Role, UpdateDefectInput } from './defect.types';
 import { DefectsService, LogOptionsDto } from './defects.service';
 
@@ -26,7 +27,10 @@ const userOf = (req: AuthenticatedRequest): AuthUser => req.user as AuthUser;
 
 @Controller('defects')
 export class DefectsController {
-  constructor(private readonly defects: DefectsService) {}
+  constructor(
+    private readonly defects: DefectsService,
+    private readonly access: DefectAccess,
+  ) {}
 
   // Any signed-in role may log; the service checks project membership. One extra file slot lets a
   // sixth file reach the service and be refused with a message instead of a multer error.
@@ -68,17 +72,21 @@ export class DefectsController {
     return user;
   }
 
+  // Both routes answer 404 unless the caller is a member of the defect's project.
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Defect> {
+  async findOne(@Req() req: AuthenticatedRequest, @Param('id') id: string): Promise<Defect> {
+    await this.access.require(req.user, id);
     return this.defects.get(id);
   }
 
   @Patch(':id')
-  update(
+  async update(
+    @Req() req: AuthenticatedRequest,
     @CurrentUser() user: { role: Role },
     @Param('id') id: string,
     @Body() body: UpdateDefectInput,
   ): Promise<Defect> {
+    await this.access.require(req.user, id);
     return this.defects.update(id, user, body);
   }
 }

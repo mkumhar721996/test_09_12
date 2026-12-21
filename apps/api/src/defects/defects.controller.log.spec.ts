@@ -7,6 +7,7 @@ import { ATTACHMENTS_REPOSITORY } from '../attachments/attachments.repository';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { InMemoryAttachmentsRepository } from '../attachments/in-memory-attachments.repository';
 import { RolesGuard } from '../auth/roles.guard';
+import { DefectAccess } from './defect-access';
 import { DEFECT_REPOSITORY } from './defect.repository';
 import { DefectsController } from './defects.controller';
 import { DefectsService } from './defects.service';
@@ -35,6 +36,7 @@ describe('DefectsController POST /defects', () => {
       controllers: [DefectsController],
       providers: [
         DefectsService,
+        DefectAccess,
         AttachmentsService,
         RolesGuard,
         { provide: DEFECT_REPOSITORY, useValue: repo },
@@ -73,7 +75,10 @@ describe('DefectsController POST /defects', () => {
   it('AC6: a reporter in the body is ignored; AC7: details have no ratings', async () => {
     const res = await post({ ...fields, reporter: 'Someone else' }).expect(201);
     expect(res.body.reporter).toBe('Priya Kowalski');
-    const detail = await request(app.getHttpServer()).get(`/defects/${res.body.id}`).expect(200);
+    const detail = await request(app.getHttpServer())
+      .get(`/defects/${res.body.id}`)
+      .set('x-test-user', asUser('Reporter'))
+      .expect(200);
     expect(detail.body).toMatchObject({ severity: null, priority: null });
   });
 
@@ -121,5 +126,44 @@ describe('DefectsController POST /defects', () => {
       .expect(200);
     expect(opts.body.reporter).toBe('Priya Kowalski');
     expect(opts.body.projects).toHaveLength(2);
+  });
+
+  describe('access by defect id', () => {
+    const asTester = (sub: string, tenantId = 't1') => JSON.stringify({ sub, tenantId, roles: ['QA/Tester'] });
+    const patchBody = { expectedVersion: 1, title: 'Edited' };
+    let id: string;
+
+    beforeEach(async () => {
+      id = (await post(fields).expect(201)).body.id;
+    });
+
+    it('lets a project member read the defect', async () => {
+      await request(app.getHttpServer()).get(`/defects/${id}`).set('x-test-user', asUser('Reporter')).expect(200);
+    });
+
+    it('answers 404 to a non-member reading the defect', async () => {
+      await request(app.getHttpServer()).get(`/defects/${id}`).set('x-test-user', asTester('outsider')).expect(404);
+    });
+
+    it('answers 404 to a caller with no user', async () => {
+      await request(app.getHttpServer()).get(`/defects/${id}`).expect(404);
+    });
+
+    it('answers 404 to a non-member editing the defect, and leaves it unchanged', async () => {
+      await request(app.getHttpServer())
+        .patch(`/defects/${id}`)
+        .set('x-test-user', JSON.stringify({ sub: 'outsider', tenantId: 't1', roles: [], role: 'qa_tester' }))
+        .send(patchBody)
+        .expect(404);
+      expect((await repo.findById(id))?.title).toBe('Cart total wrong');
+    });
+
+    it('lets a project member edit the defect', async () => {
+      await request(app.getHttpServer())
+        .patch(`/defects/${id}`)
+        .set('x-test-user', JSON.stringify({ sub: 'priya', tenantId: 't1', roles: [], role: 'qa_tester' }))
+        .send(patchBody)
+        .expect(200);
+    });
   });
 });

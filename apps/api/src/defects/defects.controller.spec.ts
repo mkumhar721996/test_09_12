@@ -6,6 +6,7 @@ import { AttachmentsService } from '../attachments/attachments.service';
 import { InMemoryAttachmentsRepository } from '../attachments/in-memory-attachments.repository';
 import { InMemoryProjectsDirectory } from './in-memory-projects-directory';
 import { PROJECTS_DIRECTORY } from './projects-directory';
+import { DefectAccess } from './defect-access';
 import { DefectsController } from './defects.controller';
 import { DefectsService } from './defects.service';
 import { DEFECT_REPOSITORY } from './defect.repository';
@@ -38,6 +39,7 @@ describe('DefectsController', () => {
       controllers: [DefectsController],
       providers: [
         DefectsService,
+        DefectAccess,
         AttachmentsService,
         { provide: ATTACHMENTS_REPOSITORY, useValue: new InMemoryAttachmentsRepository() },
         { provide: PROJECTS_DIRECTORY, useValue: new InMemoryProjectsDirectory() },
