@@ -22,6 +22,9 @@ describe('Defects (e2e)', () => {
         reporter: 'R1',
         reportedAt: '2026-12-01',
         version: 1,
+        status: 'Open',
+        assignee: null,
+        updatedAt: '2026-12-01T09:00:00.000Z',
       },
       {
         id: 'DEF-2',
@@ -35,6 +38,9 @@ describe('Defects (e2e)', () => {
         reporter: 'R2',
         reportedAt: '2026-12-02',
         version: 1,
+        status: 'Closed',
+        assignee: 'R2',
+        updatedAt: '2026-12-02T09:00:00.000Z',
       },
     ]);
     const mod = await Test.createTestingModule({ imports: [AppModule] })

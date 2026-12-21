@@ -21,6 +21,9 @@ const seed = (): Defect[] => [
     reporter: 'Amara Okafor',
     reportedAt: '2026-12-11',
     version: 1,
+    status: 'Open',
+    assignee: 'Maya Okafor',
+    updatedAt: '2026-12-11T09:00:00.000Z',
   },
   {
     id: 'DEF-0139',
@@ -34,6 +37,9 @@ const seed = (): Defect[] => [
     reporter: 'Amara Okafor',
     reportedAt: '2026-12-09',
     version: 1,
+    status: 'Open',
+    assignee: null,
+    updatedAt: '2026-12-09T09:00:00.000Z',
   },
 ];
 

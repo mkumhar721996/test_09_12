@@ -26,6 +26,42 @@ export interface Defect {
   reporter: string;
   reportedAt: string;
   version: number;
+  /** Placeholder status values; the lifecycle epic owns the real ones. */
+  status: string;
+  assignee: string | null;
+  /** ISO timestamp of the last change. */
+  updatedAt: string;
+}
+
+export const STATUSES = ['Open', 'In progress', 'Resolved', 'Reopened', 'Closed'] as const;
+export const PAGE_SIZE = 25;
+/** Assignee filter value that selects defects with no assignee. */
+export const UNASSIGNED = 'unassigned';
+export const SORT_COLUMNS = [
+  'id',
+  'title',
+  'project',
+  'status',
+  'severity',
+  'priority',
+  'assignee',
+  'updatedAt',
+] as const;
+export type SortColumn = (typeof SORT_COLUMNS)[number];
+export const FILTER_FIELDS = ['status', 'severity', 'priority', 'assignee', 'project'] as const;
+export type FilterField = (typeof FILTER_FIELDS)[number];
+
+export interface DefectListQuery {
+  filters: Partial<Record<FilterField, string>>;
+  sort: SortColumn;
+  dir: 'asc' | 'desc';
+  offset: number;
+  limit: number;
+}
+
+export interface DefectPage {
+  items: Defect[];
+  total: number;
 }
 
 export interface UpdateDefectInput {
@@ -39,6 +75,8 @@ export interface UpdateDefectInput {
 
 export interface DefectRepository {
   findById(id: string): Promise<Defect | null>;
+  /** One filtered, sorted page plus the total number of matches. */
+  list(query: DefectListQuery): Promise<DefectPage>;
   /** Compare-and-set: writes only if the stored version equals expectedVersion; false when it does not. */
   save(defect: Defect, expectedVersion: number): Promise<boolean>;
 }

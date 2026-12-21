@@ -20,6 +20,9 @@ const seed: Defect[] = [
     reporter: 'Amara Okafor',
     reportedAt: '2026-12-11',
     version: 1,
+    status: 'Open',
+    assignee: 'Maya Okafor',
+    updatedAt: '2026-12-11T09:00:00.000Z',
   },
 ];
 
@@ -45,6 +48,30 @@ describe('DefectsController', () => {
   });
 
   afterEach(() => app.close());
+
+  describe('GET /defects', () => {
+    it('AC5: answers 401 without a user', async () => {
+      await request(app.getHttpServer()).get('/defects').expect(401);
+    });
+
+    it.each(['reporter', 'developer', 'qa_tester', 'manager_admin'])('AC5: %s sees the defects', async (r) => {
+      role = r;
+      const res = await request(app.getHttpServer()).get('/defects').expect(200);
+      expect(res.body.items.map((d: Defect) => d.id)).toEqual(['DEF-0141']);
+      expect(res.body.total).toBe(1);
+    });
+
+    it('AC8: a filter that matches nothing returns an empty page', async () => {
+      role = 'developer';
+      const res = await request(app.getHttpServer()).get('/defects?status=Closed&severity=Major').expect(200);
+      expect(res.body).toEqual({ items: [], total: 0 });
+    });
+
+    it('AC3: an unknown sort column is a 400', async () => {
+      role = 'developer';
+      await request(app.getHttpServer()).get('/defects?sort=bogus').expect(400);
+    });
+  });
 
   it('rejects an update with no user', async () => {
     await request(app.getHttpServer()).patch('/defects/DEF-0141').send({ expectedVersion: 1, title: 'X' }).expect(401);
