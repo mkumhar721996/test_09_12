@@ -2,6 +2,9 @@
 @import "../design/tokens.css";
 @import "../design/prototype-utils.css";
 
+.search-box { position: relative; display: flex; align-items: center; flex: 1; max-width: calc(var(--control-height-md) * 10); }
+.search-box .icon { position: absolute; left: var(--space-3); width: var(--icon-size-md); height: var(--icon-size-md); color: var(--color-fg-muted); pointer-events: none; }
+.search-box .input { width: 100%; padding-left: calc(var(--space-3) * 2 + var(--icon-size-md)); }
 .req-mark { color: var(--color-fg-muted); font-weight: var(--font-weight-regular); }
 .summary-list { margin: var(--space-1) 0 0; padding-left: var(--space-3); }
 .summary-list a { color: inherit; font-weight: var(--font-weight-medium); }

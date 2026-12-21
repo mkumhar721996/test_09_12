@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { CurrentUser } from './current-user';
 import { Defect, Role, UpdateDefectInput } from './defect.types';
 import { DefectsService } from './defects.service';
@@ -11,6 +11,11 @@ export class DefectsController {
   @Get('session')
   session(@CurrentUser() user: { role: Role }): { role: Role } {
     return user;
+  }
+
+  @Get()
+  list(@Query('q') q?: string, @Query('status') status?: string): Promise<Defect[]> {
+    return this.defects.list({ q, status });
   }
 
   @Get(':id')

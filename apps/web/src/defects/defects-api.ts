@@ -42,6 +42,26 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
+export interface DefectListItem {
+  id: string
+  title: string
+  description: string
+  status?: string
+}
+
+export interface DefectListQuery {
+  q?: string
+  status?: string
+}
+
+export function listDefects(query: DefectListQuery, signal?: AbortSignal): Promise<DefectListItem[]> {
+  const params = new URLSearchParams()
+  if (query.status) params.set('status', query.status)
+  if (query.q?.trim()) params.set('q', query.q.trim())
+  const qs = params.toString()
+  return request<DefectListItem[]>(qs ? `${BASE}?${qs}` : BASE, { signal })
+}
+
 export const getSession = () => request<{ role: Role }>(`${BASE}/session`)
 
 export const getDefect = (id: string) => request<Defect>(`${BASE}/${encodeURIComponent(id)}`)

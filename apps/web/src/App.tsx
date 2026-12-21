@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
+import DefectListPage from './defects/DefectListPage'
 import DefectEditPage from './defects/DefectEditPage'
 import { navigate } from './navigate'
 
@@ -52,6 +53,13 @@ export default function App() {
     return (
       <main className="app-content">
         <DefectDetailPage id={id} toast={toast} />
+      </main>
+    )
+  }
+  if (path === '/defects') {
+    return (
+      <main className="app-content">
+        <DefectListPage />
       </main>
     )
   }

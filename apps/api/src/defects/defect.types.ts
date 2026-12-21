@@ -26,6 +26,13 @@ export interface Defect {
   reporter: string;
   reportedAt: string;
   version: number;
+  status?: string;
+}
+
+/** Filters of the defect list; `q` is the search term (ID, title, description; never comments). */
+export interface DefectListQuery {
+  q?: string;
+  status?: string;
 }
 
 export interface UpdateDefectInput {
@@ -39,6 +46,8 @@ export interface UpdateDefectInput {
 
 export interface DefectRepository {
   findById(id: string): Promise<Defect | null>;
+  /** Defects matching every filter and the search term (ANDed). */
+  list(query: DefectListQuery): Promise<Defect[]>;
   /** Compare-and-set: writes only if the stored version equals expectedVersion; false when it does not. */
   save(defect: Defect, expectedVersion: number): Promise<boolean>;
 }

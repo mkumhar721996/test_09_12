@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   Defect,
+  DefectListQuery,
   DefectRepository,
   PRIORITIES,
   RATING_ROLES,
@@ -18,6 +19,7 @@ import {
 import { DEFECT_REPOSITORY } from './defect.repository';
 
 const TITLE_MAX = 120;
+const SEARCH_MAX = 200;
 const TEXT_FIELDS = ['title', 'description', 'component'] as const;
 
 @Injectable()
@@ -28,6 +30,13 @@ export class DefectsService {
     const defect = await this.repository.findById(id);
     if (!defect) throw new NotFoundException(`Defect ${id} not found`);
     return defect;
+  }
+
+  async list(query: DefectListQuery): Promise<Defect[]> {
+    if (query.q !== undefined && (typeof query.q !== 'string' || query.q.length > SEARCH_MAX)) {
+      throw new BadRequestException(`q must be at most ${SEARCH_MAX} characters`);
+    }
+    return this.repository.list(query);
   }
 
   async update(id: string, actor: { role: Role }, input: UpdateDefectInput): Promise<Defect> {
