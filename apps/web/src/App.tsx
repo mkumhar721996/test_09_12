@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
 import DefectEditPage from './defects/DefectEditPage'
+import DefectListPage from './defects/DefectListPage'
 import { navigate } from './navigate'
 
 const DEFECT_ROUTE = /^\/defects\/([^/]+)(\/edit)?$/
@@ -52,6 +53,13 @@ export default function App() {
     return (
       <main className="app-content">
         <DefectDetailPage id={id} toast={toast} />
+      </main>
+    )
+  }
+  if (path === '/defects') {
+    return (
+      <main className="app-content page">
+        <DefectListPage />
       </main>
     )
   }

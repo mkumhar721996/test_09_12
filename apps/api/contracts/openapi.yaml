@@ -3,6 +3,40 @@ info:
   title: HR Payroll API
   version: 0.1.0
 paths:
+  /defects:
+    get:
+      summary: One page of 25 defects across all projects, filtered and sorted
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: severity, in: query, schema: { type: string } }
+        - { name: priority, in: query, schema: { type: string } }
+        - { name: assignee, in: query, description: "A name, or 'unassigned'", schema: { type: string } }
+        - { name: project, in: query, schema: { type: string } }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [id, title, project, status, severity, priority, assignee, updatedAt]
+            default: updatedAt
+        - { name: dir, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: The page and the number of defects matching all filters
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Defect' }
+                  total: { type: integer }
+        '400':
+          description: Unknown sort column, direction or a bad offset
+        '401':
+          description: Not signed in
   /defects/{id}:
     get:
       summary: Get one defect with its attachment metadata
@@ -37,6 +71,9 @@ components:
         priority: { type: string, nullable: true }
         project: { type: string }
         component: { type: string, nullable: true }
+        status: { type: string }
+        assignee: { type: string, nullable: true }
+        updatedAt: { type: string, format: date-time }
         attachments:
           type: array
           items: { $ref: '#/components/schemas/DefectAttachment' }

@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { CurrentUser } from './current-user';
-import { Defect, Role, UpdateDefectInput } from './defect.types';
+import { Defect, DefectPage, Role, UpdateDefectInput } from './defect.types';
 import { DefectsService } from './defects.service';
 
 @Controller('defects')
@@ -11,6 +11,15 @@ export class DefectsController {
   @Get('session')
   session(@CurrentUser() user: { role: Role }): { role: Role } {
     return user;
+  }
+
+  // Needs a user so an unauthenticated request is a 401; every role sees all projects.
+  @Get()
+  list(
+    @CurrentUser() _user: { role: Role },
+    @Query() query: Record<string, string | undefined>,
+  ): Promise<DefectPage> {
+    return this.defects.list(query);
   }
 
   @Get(':id')

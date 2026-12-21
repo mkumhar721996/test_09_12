@@ -8,11 +8,17 @@ import {
 } from '@nestjs/common';
 import {
   Defect,
+  DefectListQuery,
+  DefectPage,
   DefectRepository,
+  FILTER_FIELDS,
+  PAGE_SIZE,
   PRIORITIES,
   RATING_ROLES,
   Role,
   SEVERITIES,
+  SORT_COLUMNS,
+  SortColumn,
   UpdateDefectInput,
 } from './defect.types';
 import { DEFECT_REPOSITORY } from './defect.repository';
@@ -30,6 +36,25 @@ export class DefectsService {
     return defect;
   }
 
+  async list(raw: Record<string, string | undefined>): Promise<DefectPage> {
+    const sort = raw.sort ?? 'updatedAt';
+    if (!(SORT_COLUMNS as readonly string[]).includes(sort)) {
+      throw new BadRequestException('sort is not a known column');
+    }
+    const dir = raw.dir ?? 'desc';
+    if (dir !== 'asc' && dir !== 'desc') throw new BadRequestException('dir must be asc or desc');
+    const offset = Number(raw.offset ?? 0);
+    if (!Number.isInteger(offset) || offset < 0) {
+      throw new BadRequestException('offset must be a non-negative integer');
+    }
+    const filters: DefectListQuery['filters'] = {};
+    for (const field of FILTER_FIELDS) {
+      const value = raw[field];
+      if (typeof value === 'string' && value !== '') filters[field] = value;
+    }
+    return this.repository.list({ filters, sort: sort as SortColumn, dir, offset, limit: PAGE_SIZE });
+  }
+
   async update(id: string, actor: { role: Role }, input: UpdateDefectInput): Promise<Defect> {
     const defect = await this.get(id);
     this.validate(input);
@@ -44,7 +69,7 @@ export class DefectsService {
       throw new ConflictException('The defect was changed by someone else');
     }
 
-    const next: Defect = { ...defect, version: defect.version + 1 };
+    const next: Defect = { ...defect, version: defect.version + 1, updatedAt: new Date().toISOString() };
     for (const key of TEXT_FIELDS) {
       const value = input[key];
       if (value !== undefined) next[key] = value.trim();
