@@ -19,6 +19,7 @@ One line per decision — the rule, not the reasoning. Read the full ADR (`.arc/
 | ADR-0017 | component | accepted | All reads and writes of HR and payroll data go through the HR Payroll API, which enforces role-based access. |
 | ADR-0018 | component | accepted | Batch payroll runs and payslip generation execute in the Payroll Worker, never inside an API request. |
 | ADR-0020 | cross_cutting | accepted | soft delete |
+| ADR-0021 | cross_cutting | accepted | yes |
 
 ## Proposed — not binding (assumptions awaiting a person's confirmation)
 
