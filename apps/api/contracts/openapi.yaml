@@ -16,8 +16,108 @@ paths:
               schema: { $ref: '#/components/schemas/Defect' }
         '404':
           description: No defect has this id
+  /trips/{id}:
+    get:
+      summary: Get a trip with its days and activities (sorted by time inside each day)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The trip
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trip' }
+        '404':
+          description: No trip has this id for the tenant
+  /trips/{id}/activities:
+    post:
+      summary: Add an activity to a day of the trip
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dayIndex, title, time, kind]
+              properties:
+                dayIndex: { type: integer }
+                title: { type: string }
+                time: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+                kind: { type: string, enum: [Sight, Food, Transport, Stay, Flight] }
+      responses:
+        '201':
+          description: The created activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TripActivity' }
+        '400':
+          description: Blank title, time not HH:MM, unknown kind or a day the trip does not have
+        '404':
+          description: No trip has this id for the tenant
+  /trips/{id}/activities/{activityId}:
+    patch:
+      summary: Mark an activity done or not done
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: activityId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [done]
+              properties:
+                done: { type: boolean }
+      responses:
+        '200':
+          description: The updated activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TripActivity' }
+        '400':
+          description: done is not a boolean
+        '404':
+          description: No such activity on the trip
 components:
   schemas:
+    TripActivity:
+      type: object
+      required: [id, dayIndex, time, title, kind, costEur, done]
+      properties:
+        id: { type: string }
+        dayIndex: { type: integer }
+        time: { type: string }
+        title: { type: string }
+        kind: { type: string, enum: [Sight, Food, Transport, Stay, Flight] }
+        costEur: { type: number }
+        done: { type: boolean }
+    TripDay:
+      type: object
+      required: [index, label, date, activities]
+      properties:
+        index: { type: integer }
+        label: { type: string }
+        date: { type: string }
+        activities:
+          type: array
+          items: { $ref: '#/components/schemas/TripActivity' }
+    Trip:
+      type: object
+      required: [id, name, dates, travellers, budget, days]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        dates: { type: string }
+        travellers:
+          type: array
+          items: { type: string }
+        budget: { type: integer }
+        days:
+          type: array
+          items: { $ref: '#/components/schemas/TripDay' }
     DefectAttachment:
       type: object
       required: [id, fileName, contentType, sizeBytes]
