@@ -1,7 +1,8 @@
 export const MB = 1_048_576;
 export const MAX_FILE_BYTES = 10 * MB;
 export const MAX_DEFECT_BYTES = 50 * MB;
-export const ALLOWED_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'log', 'txt', 'pdf'] as const;
+export const ALLOWED_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'log', 'txt', 'pdf',
+  'doc', 'docx', 'odt', 'rtf', 'xls', 'xlsx', 'csv'] as const;
 
 export type RejectReason = 'type' | 'size' | 'quota';
 
@@ -41,12 +42,12 @@ export function evaluateUpload(files: UploadCandidate[], usedBytes: number): Upl
       rejected.push({
         index,
         reason: 'type',
-        message: 'The file type is not allowed. Attach an image, log, text file or PDF.',
+        message: 'Only images and documents can be attached. Convert it to a PDF or an image, then try again.',
       });
     } else if (file.size === 0) {
       rejected.push({ index, reason: 'size', message: 'The file is empty. Attach a file with content.' });
     } else if (file.size > MAX_FILE_BYTES) {
-      rejected.push({ index, reason: 'size', message: 'It exceeds the 10 MB per-file limit.' });
+      rejected.push({ index, reason: 'size', message: `It is ${formatMb(file.size)} and the limit is 10 MB per file.` });
     } else if (total + file.size > MAX_DEFECT_BYTES) {
       rejected.push({
         index,

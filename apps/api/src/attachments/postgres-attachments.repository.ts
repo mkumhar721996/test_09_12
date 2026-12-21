@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import {
   AttachmentRecord,
@@ -9,17 +10,19 @@ import {
 interface AttachmentRow {
   id: string;
   file_name: string;
+  content_type: string;
   size_bytes: string;
   uploaded_by: string;
   created_at: Date;
 }
 
-const COLUMNS = 'id, file_name, size_bytes, uploaded_by, created_at';
+const COLUMNS = 'id, file_name, content_type, size_bytes, uploaded_by, created_at';
 
 function toRecord(row: AttachmentRow): AttachmentRecord {
   return {
     id: row.id,
     fileName: row.file_name,
+    contentType: row.content_type,
     sizeBytes: Number(row.size_bytes),
     uploadedBy: row.uploaded_by,
     createdAt: row.created_at,
@@ -68,23 +71,40 @@ export class PostgresAttachmentsRepository implements AttachmentsRepository {
     select: (usedBytes: number) => number[],
   ): Promise<InsertResult> {
     return this.inTenant(tenantId, async (client) => {
-      // Serialise uploads to one defect so the per-defect total cannot be passed twice.
-      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`${tenantId}:${defectId}`]);
-      const used = await this.sumBytes(client, defectId);
-      const attached: AttachmentRecord[] = [];
-      for (const index of select(used)) {
-        const file = files[index];
-        const { rows } = await client.query<AttachmentRow>(
-          `INSERT INTO defect_attachments
-             (id, tenant_id, defect_id, file_name, content_type, size_bytes, content, uploaded_by)
-           VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7)
-           RETURNING ${COLUMNS}`,
-          [tenantId, defectId, file.fileName, file.contentType, file.content.length, file.content, uploadedBy],
-        );
-        attached.push(toRecord(rows[0]));
+      try {
+        return await this.insertAll(client, tenantId, defectId, uploadedBy, files, select);
+      } catch (error) {
+        // 23503: the (tenant, defect) foreign key found no such defect.
+        if ((error as { code?: string }).code === '23503') throw new NotFoundException('Defect not found.');
+        throw error;
       }
-      return { attached };
     });
+  }
+
+  private async insertAll(
+    client: PoolClient,
+    tenantId: string,
+    defectId: string,
+    uploadedBy: string,
+    files: NewAttachment[],
+    select: (usedBytes: number) => number[],
+  ): Promise<InsertResult> {
+    // Serialise uploads to one defect so the per-defect total cannot be passed twice.
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`${tenantId}:${defectId}`]);
+    const used = await this.sumBytes(client, defectId);
+    const attached: AttachmentRecord[] = [];
+    for (const index of select(used)) {
+      const file = files[index];
+      const { rows } = await client.query<AttachmentRow>(
+        `INSERT INTO defect_attachments
+           (id, tenant_id, defect_id, file_name, content_type, size_bytes, content, uploaded_by)
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7)
+         RETURNING ${COLUMNS}`,
+        [tenantId, defectId, file.fileName, file.contentType, file.content.length, file.content, uploadedBy],
+      );
+      attached.push(toRecord(rows[0]));
+    }
+    return { attached };
   }
 
   remove(tenantId: string, defectId: string, attachmentId: string): Promise<boolean> {

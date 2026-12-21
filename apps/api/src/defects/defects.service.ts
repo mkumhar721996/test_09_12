@@ -24,14 +24,14 @@ const TEXT_FIELDS = ['title', 'description', 'component'] as const;
 export class DefectsService {
   constructor(@Inject(DEFECT_REPOSITORY) private readonly repository: DefectRepository) {}
 
-  async get(id: string): Promise<Defect> {
-    const defect = await this.repository.findById(id);
+  async get(tenantId: string, id: string): Promise<Defect> {
+    const defect = await this.repository.findById(tenantId, id);
     if (!defect) throw new NotFoundException(`Defect ${id} not found`);
     return defect;
   }
 
-  async update(id: string, actor: { role: Role }, input: UpdateDefectInput): Promise<Defect> {
-    const defect = await this.get(id);
+  async update(tenantId: string, id: string, actor: { role: Role }, input: UpdateDefectInput): Promise<Defect> {
+    const defect = await this.get(tenantId, id);
     this.validate(input);
 
     const ratingChanged =
@@ -40,9 +40,7 @@ export class DefectsService {
     if (ratingChanged && !RATING_ROLES.includes(actor.role)) {
       throw new ForbiddenException('Only QA/Tester and Manager/Admin can change severity or priority');
     }
-    if (input.expectedVersion !== defect.version) {
-      throw new ConflictException('The defect was changed by someone else');
-    }
+    if (input.expectedVersion !== defect.version) throw this.conflict(defect.version);
 
     const next: Defect = { ...defect, version: defect.version + 1 };
     for (const key of TEXT_FIELDS) {
@@ -51,10 +49,20 @@ export class DefectsService {
     }
     if (input.severity !== undefined) next.severity = input.severity;
     if (input.priority !== undefined) next.priority = input.priority;
-    if (!(await this.repository.save(next, defect.version))) {
-      throw new ConflictException('The defect was changed by someone else');
+    if (!(await this.repository.save(tenantId, next, defect.version))) {
+      // Another save landed between our read and write: report the version now stored.
+      throw this.conflict((await this.get(tenantId, id)).version);
     }
     return next;
+  }
+
+  private conflict(currentVersion: number): ConflictException {
+    return new ConflictException({
+      statusCode: 409,
+      message: 'The defect was changed by someone else',
+      error: 'Conflict',
+      currentVersion,
+    });
   }
 
   private validate(input: UpdateDefectInput): void {

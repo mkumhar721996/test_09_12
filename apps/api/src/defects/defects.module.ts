@@ -1,13 +1,20 @@
 import { Module } from '@nestjs/common';
+import { Pool } from 'pg';
 import { DEFECT_REPOSITORY } from './defect.repository';
 import { DefectsController } from './defects.controller';
 import { DefectsService } from './defects.service';
-import { InMemoryDefectRepository } from './in-memory-defect.repository';
+import { PostgresDefectRepository } from './postgres-defect.repository';
 
-// TEMPORARY: the repository is an empty in-memory stub (no seed or creation path yet), so
-// GET/PATCH /defects/:id return 404 until defect creation/persistence lands in a sibling story.
+// Defects are read and updated here; rows are created by the create-defect story.
 @Module({
   controllers: [DefectsController],
-  providers: [DefectsService, { provide: DEFECT_REPOSITORY, useFactory: () => new InMemoryDefectRepository() }],
+  providers: [
+    DefectsService,
+    {
+      provide: DEFECT_REPOSITORY,
+      // The pool connects lazily, on the first query.
+      useFactory: () => new PostgresDefectRepository(new Pool({ connectionString: process.env.DATABASE_URL })),
+    },
+  ],
 })
 export class DefectsModule {}
