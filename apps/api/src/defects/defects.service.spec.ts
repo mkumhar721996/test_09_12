@@ -121,6 +121,18 @@ describe('DefectsService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  it('rejects a component over 80 characters', async () => {
+    await expect(
+      service.update(T, 'DEF-0141', { role: 'reporter' }, { expectedVersion: 1, component: 'x'.repeat(81) }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rejects a description over 5000 characters', async () => {
+    await expect(
+      service.update(T, 'DEF-0141', { role: 'reporter' }, { expectedVersion: 1, description: 'x'.repeat(5001) }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
   it('rejects an unknown severity', async () => {
     await expect(
       service.update(T, 'DEF-0141', { role: 'qa_tester' }, { expectedVersion: 1, severity: 'Huge' as never }),

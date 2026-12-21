@@ -17,8 +17,8 @@ import {
 } from './defect.types';
 import { DEFECT_REPOSITORY } from './defect.repository';
 
-const TITLE_MAX = 120;
 const TEXT_FIELDS = ['title', 'description', 'component'] as const;
+const TEXT_MAX: Record<(typeof TEXT_FIELDS)[number], number> = { title: 120, description: 5000, component: 80 };
 
 @Injectable()
 export class DefectsService {
@@ -76,8 +76,11 @@ export class DefectsService {
         throw new BadRequestException(`${key} must not be blank`);
       }
     }
-    if (input.title !== undefined && input.title.trim().length > TITLE_MAX) {
-      throw new BadRequestException(`title must be at most ${TITLE_MAX} characters`);
+    for (const key of TEXT_FIELDS) {
+      const value = input[key];
+      if (value !== undefined && value.trim().length > TEXT_MAX[key]) {
+        throw new BadRequestException(`${key} must be at most ${TEXT_MAX[key]} characters`);
+      }
     }
     if (input.severity != null && !(SEVERITIES as readonly string[]).includes(input.severity)) {
       throw new BadRequestException('severity is not a known value');
