@@ -5,13 +5,26 @@ describe('evaluateUpload', () => {
     expect(evaluateUpload([{ name: 'a.pdf', size: 10 * MB }], 0).accepted).toEqual([0]);
   });
 
+  it('accepts a Word document of exactly 10 MB', () => {
+    expect(evaluateUpload([{ name: 'report.docx', size: 10 * MB }], 0).accepted).toEqual([0]);
+  });
+
+  it('rejects an image just over 10 MB', () => {
+    const r = evaluateUpload([{ name: 'big.png', size: 10 * MB + 1 }], 0);
+    expect(r.rejected[0]).toMatchObject({ reason: 'size' });
+  });
+
+  it.each(['installer.exe', 'logo.svg', 'bundle.zip'])('rejects %s as neither image nor document', (name) => {
+    expect(evaluateUpload([{ name, size: 3 * MB }], 0).rejected[0]).toMatchObject({ reason: 'type' });
+  });
+
   it('rejects a PDF of 10.5 MB for the per-file limit (AC 6)', () => {
     const r = evaluateUpload([{ name: 'a.pdf', size: 10.5 * MB }], 0);
     expect(r.accepted).toEqual([]);
     expect(r.rejected[0]).toMatchObject({
       index: 0,
       reason: 'size',
-      message: expect.stringContaining('10 MB per-file limit'),
+      message: 'It is 10.5 MB and the limit is 10 MB per file.',
     });
   });
 
@@ -31,14 +44,16 @@ describe('evaluateUpload', () => {
   it('rejects a type that is not allowed (AC 4)', () => {
     const r = evaluateUpload([{ name: 'x.exe', size: 1 }], 0);
     expect(r.rejected[0].reason).toBe('type');
-    expect(r.rejected[0].message).toContain('file type is not allowed');
+    expect(r.rejected[0].message).toBe(
+      'Only images and documents can be attached. Convert it to a PDF or an image, then try again.',
+    );
   });
 
   it('rejects a name without an extension', () => {
     expect(evaluateUpload([{ name: 'noext', size: 1 }], 0).rejected[0].reason).toBe('type');
   });
 
-  it.each(['png', 'jpg', 'jpeg', 'gif', 'webp', 'log', 'txt', 'pdf'])('accepts .%s in any case', (ext) => {
+  it.each(['png', 'jpg', 'jpeg', 'gif', 'webp', 'log', 'txt', 'pdf', 'doc', 'docx', 'odt', 'rtf', 'xls', 'xlsx', 'csv'])('accepts .%s in any case', (ext) => {
     const files = [
       { name: `a.${ext}`, size: 1 },
       { name: `a.${ext.toUpperCase()}`, size: 1 },

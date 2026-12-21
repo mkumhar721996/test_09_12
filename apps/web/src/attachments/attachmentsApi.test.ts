@@ -10,7 +10,7 @@ describe('attachmentsApi', () => {
     const fetchMock = vi.fn().mockResolvedValue(json({ items: [], usedBytes: 0, limitBytes: 52428800 }))
     vi.stubGlobal('fetch', fetchMock)
     await expect(listAttachments('d1')).resolves.toEqual({ items: [], usedBytes: 0, limitBytes: 52428800 })
-    expect(fetchMock.mock.calls[0][0]).toBe('/defects/d1/attachments')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/defects/d1/attachments')
   })
 
   it('throws when the list cannot be loaded', async () => {
@@ -23,7 +23,7 @@ describe('attachmentsApi', () => {
     vi.stubGlobal('fetch', fetchMock)
     await uploadAttachments('d1', [new File(['a'], 'a.png'), new File(['b'], 'b.pdf')])
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('/defects/d1/attachments')
+    expect(url).toBe('/api/defects/d1/attachments')
     expect(init.method).toBe('POST')
     expect((init.body as FormData).getAll('files').map((f) => (f as File).name)).toEqual(['a.png', 'b.pdf'])
   })
@@ -32,7 +32,7 @@ describe('attachmentsApi', () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', fetchMock)
     await removeAttachment('d1', 'a1')
-    expect(fetchMock).toHaveBeenCalledWith('/defects/d1/attachments/a1', expect.objectContaining({ method: 'DELETE' }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/defects/d1/attachments/a1', expect.objectContaining({ method: 'DELETE' }))
 
     fetchMock.mockResolvedValueOnce(json({}, 403))
     await expect(removeAttachment('d1', 'a1')).rejects.toThrow()

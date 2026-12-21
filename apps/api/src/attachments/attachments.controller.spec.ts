@@ -72,7 +72,7 @@ describe('AttachmentsController', () => {
     const res = await upload('Reporter', ['a.png', Buffer.from('png')], ['b.exe', Buffer.from('x')]).expect(201);
     expect(res.body.attached.map((a: { fileName: string }) => a.fileName)).toEqual(['a.png']);
     expect(res.body.rejected).toEqual([
-      expect.objectContaining({ fileName: 'b.exe', reason: 'type', message: expect.stringContaining('not allowed') }),
+      expect.objectContaining({ fileName: 'b.exe', reason: 'type', message: expect.stringContaining('Only images and documents') }),
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('AttachmentsController', () => {
     ).expect(201);
     expect(res.body.attached).toHaveLength(1);
     expect(res.body.rejected[0]).toMatchObject({ fileName: 'big.pdf', reason: 'size' });
-    expect(res.body.rejected[0].message).toContain('10 MB per-file limit');
+    expect(res.body.rejected[0].message).toContain('the limit is 10 MB per file');
   });
 
   it('reports an empty file as rejected instead of failing the request', async () => {
@@ -101,6 +101,23 @@ describe('AttachmentsController', () => {
   it('accepts a PDF of exactly 10 MB (AC 5)', async () => {
     const res = await upload('Reporter', ['ten.pdf', Buffer.alloc(10 * MB)]).expect(201);
     expect(res.body.attached).toHaveLength(1);
+  });
+
+  it('attaches to a defect id that is not a UUID and returns the content type', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/defects/DEF-1/attachments')
+      .set('x-test-user', asRole('Reporter'))
+      .attach('files', Buffer.alloc(10 * MB), 'release-checklist.pdf')
+      .expect(201);
+    expect(res.body.attached).toHaveLength(1);
+    expect(res.body.attached[0].contentType).toBe('application/pdf');
+  });
+
+  it('attaches nothing for a file over 10 MB or of another type', async () => {
+    const res = await upload('Reporter', ['big.png', Buffer.alloc(10 * MB + 1)], ['setup.exe', Buffer.from('x')]).expect(201);
+    expect(res.body.attached).toEqual([]);
+    expect(res.body.rejected.map((r: { reason: string }) => r.reason)).toEqual(['size', 'type']);
+    expect(await repo.list(tenantId, defectId)).toEqual([]);
   });
 
   it.each(['Viewer', 'Payroll Clerk'])('forbids %s from attaching and removing (AC 11, 12)', async (role) => {

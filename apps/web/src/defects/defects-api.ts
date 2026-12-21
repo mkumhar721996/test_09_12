@@ -4,13 +4,22 @@ export const PRIORITIES = ['Critical', 'High', 'Medium', 'Low'] as const
 export type Severity = (typeof SEVERITIES)[number]
 export type Priority = (typeof PRIORITIES)[number]
 
+export interface DefectAttachment {
+  id: string
+  fileName: string
+  contentType: string
+  sizeBytes: number
+}
+
 export interface Defect {
   id: string
   title: string
   description: string
-  component: string
+  component: string | null
   severity: Severity | null
   priority: Priority | null
+  project: string
+  attachments: DefectAttachment[]
   reporter: string
   reportedAt: string
   version: number
@@ -45,6 +54,9 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const getSession = () => request<{ role: Role }>(`${BASE}/session`)
 
 export const getDefect = (id: string) => request<Defect>(`${BASE}/${encodeURIComponent(id)}`)
+
+/** The latest saved version, read again after a save was refused with 409. */
+export const getConflictLatest = getDefect
 
 export const updateDefect = (id: string, expectedVersion: number, changes: DefectChanges) =>
   request<Defect>(`${BASE}/${encodeURIComponent(id)}`, {

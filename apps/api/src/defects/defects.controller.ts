@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
-import { CurrentUser } from './current-user';
+import { CurrentUser, DefectActor } from './current-user';
 import { Defect, Role, UpdateDefectInput } from './defect.types';
 import { DefectsService } from './defects.service';
 
@@ -9,21 +9,21 @@ export class DefectsController {
 
   // Declared before `:id` so "session" is not read as a defect id.
   @Get('session')
-  session(@CurrentUser() user: { role: Role }): { role: Role } {
-    return user;
+  session(@CurrentUser() user: DefectActor): { role: Role } {
+    return { role: user.role };
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Defect> {
-    return this.defects.get(id);
+  findOne(@CurrentUser() user: DefectActor, @Param('id') id: string): Promise<Defect> {
+    return this.defects.get(user.tenantId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { role: Role },
+    @CurrentUser() user: DefectActor,
     @Param('id') id: string,
     @Body() body: UpdateDefectInput,
   ): Promise<Defect> {
-    return this.defects.update(id, user, body);
+    return this.defects.update(user.tenantId, id, user, body);
   }
 }

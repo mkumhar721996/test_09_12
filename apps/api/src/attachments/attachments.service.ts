@@ -6,6 +6,7 @@ import { ATTACHMENTS_REPOSITORY, AttachmentRecord, AttachmentsRepository } from 
 export interface AttachmentDto {
   id: string;
   fileName: string;
+  contentType: string;
   sizeBytes: number;
   uploadedBy: string;
   createdAt: string;
@@ -32,6 +33,7 @@ export interface AttachmentListDto {
 const toDto = (record: AttachmentRecord): AttachmentDto => ({
   id: record.id,
   fileName: record.fileName,
+  contentType: record.contentType,
   sizeBytes: record.sizeBytes,
   uploadedBy: record.uploadedBy,
   createdAt: record.createdAt.toISOString(),

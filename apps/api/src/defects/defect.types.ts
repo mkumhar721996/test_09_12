@@ -38,7 +38,7 @@ export interface UpdateDefectInput {
 }
 
 export interface DefectRepository {
-  findById(id: string): Promise<Defect | null>;
+  findById(tenantId: string, id: string): Promise<Defect | null>;
   /** Compare-and-set: writes only if the stored version equals expectedVersion; false when it does not. */
-  save(defect: Defect, expectedVersion: number): Promise<boolean>;
+  save(tenantId: string, defect: Defect, expectedVersion: number): Promise<boolean>;
 }

@@ -19,8 +19,8 @@ export class InMemoryAttachmentsRepository implements AttachmentsRepository {
     return this.rows.filter((r) => r.tenantId === tenantId && r.defectId === defectId);
   }
 
-  private toRecord({ id, fileName, sizeBytes, uploadedBy, createdAt }: StoredAttachment): AttachmentRecord {
-    return { id, fileName, sizeBytes, uploadedBy, createdAt };
+  private toRecord({ id, fileName, contentType, sizeBytes, uploadedBy, createdAt }: StoredAttachment): AttachmentRecord {
+    return { id, fileName, contentType, sizeBytes, uploadedBy, createdAt };
   }
 
   async list(tenantId: string, defectId: string): Promise<AttachmentRecord[]> {
@@ -46,6 +46,7 @@ export class InMemoryAttachmentsRepository implements AttachmentsRepository {
         tenantId,
         defectId,
         fileName: file.fileName,
+        contentType: file.contentType,
         sizeBytes: file.content.length,
         uploadedBy,
         createdAt: new Date(),

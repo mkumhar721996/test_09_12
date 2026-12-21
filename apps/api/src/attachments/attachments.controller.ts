@@ -34,7 +34,7 @@ export class AttachmentsController {
   @Get()
   list(
     @Req() req: AuthenticatedRequest,
-    @Param('defectId', ParseUUIDPipe) defectId: string,
+    @Param('defectId') defectId: string,
   ): Promise<AttachmentListDto> {
     return this.attachments.list(userOf(req), defectId);
   }
@@ -51,7 +51,7 @@ export class AttachmentsController {
   )
   upload(
     @Req() req: AuthenticatedRequest,
-    @Param('defectId', ParseUUIDPipe) defectId: string,
+    @Param('defectId') defectId: string,
     @UploadedFiles() files: Express.Multer.File[] = [],
   ): Promise<UploadResultDto> {
     return this.attachments.upload(userOf(req), defectId, files);
@@ -62,7 +62,7 @@ export class AttachmentsController {
   @AllowedRoles(...EDITOR_ROLES)
   remove(
     @Req() req: AuthenticatedRequest,
-    @Param('defectId', ParseUUIDPipe) defectId: string,
+    @Param('defectId') defectId: string,
     @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
   ): Promise<void> {
     return this.attachments.remove(userOf(req), defectId, attachmentId);

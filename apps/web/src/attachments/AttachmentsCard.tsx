@@ -10,7 +10,7 @@ import {
 import './attachments.css'
 
 const MB = 1_048_576
-const ACCEPT = '.png,.jpg,.jpeg,.gif,.webp,.log,.txt,.pdf,image/*,text/plain,application/pdf'
+const ACCEPT = '.png,.jpg,.jpeg,.gif,.webp,.log,.txt,.pdf,.doc,.docx,.odt,.rtf,.xls,.xlsx,.csv'
 const TOAST_MS = 4000
 
 type LoadState = 'loading' | 'ready' | 'failed'
@@ -23,6 +23,8 @@ interface Feedback {
 
 const mb = (bytes: number) => `${Math.round((bytes / MB) * 10) / 10} MB`
 const extensionOf = (name: string) => name.slice(name.lastIndexOf('.') + 1).toUpperCase()
+const thumbLabel = (item: Attachment) =>
+  item.contentType ? (item.contentType.startsWith('image/') ? 'IMG' : 'DOC') : extensionOf(item.fileName)
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const countLabel = (n: number, singular: string, plural: string) => (n === 1 ? singular : `${n} ${plural}`)
@@ -113,7 +115,7 @@ export function AttachmentsCard({ defectId, canEdit }: { defectId: string; canEd
         </h2>
       </div>
       <p className="att-limits text-muted text-sm">
-        Images (PNG, JPG, GIF, WebP), logs, text files and PDFs. Up to 10 MB per file and 50 MB per defect.
+        Images and documents, up to 10 MB each. Up to 50 MB per defect.
       </p>
 
       {state === 'loading' && (
@@ -237,7 +239,7 @@ export function AttachmentsCard({ defectId, canEdit }: { defectId: string; canEd
               {items.map((item) => (
                 <div className="list-row att-row" role="listitem" key={item.id}>
                   <span className="att-thumb" aria-hidden="true">
-                    {extensionOf(item.fileName)}
+                    {thumbLabel(item)}
                   </span>
                   <div className="att-main">
                     <div className="att-name">{item.fileName}</div>

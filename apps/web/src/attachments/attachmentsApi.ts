@@ -1,6 +1,7 @@
 export interface Attachment {
   id: string
   fileName: string
+  contentType?: string
   sizeBytes: number
   uploadedBy: string
   createdAt: string
@@ -24,7 +25,7 @@ export interface UploadResult {
   rejected: RejectedFile[]
 }
 
-const base = (defectId: string) => `/defects/${encodeURIComponent(defectId)}/attachments`
+const base = (defectId: string) => `/api/defects/${encodeURIComponent(defectId)}/attachments`
 
 async function expectOk(res: Response, what: string): Promise<Response> {
   if (!res.ok) throw new Error(`${what} failed with status ${res.status}`)

@@ -3,6 +3,7 @@ export const ATTACHMENTS_REPOSITORY = Symbol('ATTACHMENTS_REPOSITORY');
 export interface AttachmentRecord {
   id: string;
   fileName: string;
+  contentType: string;
   sizeBytes: number;
   uploadedBy: string;
   createdAt: Date;

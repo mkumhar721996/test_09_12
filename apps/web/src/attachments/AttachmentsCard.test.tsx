@@ -61,7 +61,7 @@ describe('AttachmentsCard', () => {
           {
             attached: [item('2', 'a.png', MB)],
             rejected: [
-              { fileName: 'big.pdf', sizeBytes: 10.5 * MB, reason: 'size', message: 'It exceeds the 10 MB per-file limit.' },
+              { fileName: 'big.pdf', sizeBytes: 10.5 * MB, reason: 'size', message: 'It is 10.5 MB and the limit is 10 MB per file.' },
             ],
           },
           201,
@@ -79,12 +79,64 @@ describe('AttachmentsCard', () => {
     expect(alert).toHaveTextContent('1 file was not attached')
     expect(alert).toHaveTextContent('big.pdf')
     expect(alert).toHaveTextContent('10.5 MB')
-    expect(alert).toHaveTextContent('10 MB per-file limit')
+    expect(alert).toHaveTextContent('the limit is 10 MB per file')
     expect(screen.getByText('1 file attached')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Remove a.png' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('states the images-and-documents limit and offers documents in the file picker', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(listBody([]))))
+    const { container } = render(<AttachmentsCard defectId="d1" canEdit />)
+    await screen.findByText('No attachments')
+    expect(screen.getByText(/Images and documents, up to 10 MB each\./)).toBeInTheDocument()
+    expect(container.querySelector('input[type="file"]')?.getAttribute('accept')).toContain('.docx')
+  })
+
+  it('AC7: lists a 10 MB PDF after it is attached, with a DOC thumb from its content type', async () => {
+    const pdf = { ...item('2', 'release-checklist.pdf', 10 * MB), contentType: 'application/pdf' }
+    const png = { ...item('3', 'shot.png', MB), contentType: 'image/png' }
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(json(listBody([png])))
+        .mockResolvedValueOnce(json({ attached: [pdf], rejected: [] }, 201))
+        .mockResolvedValueOnce(json(listBody([png, pdf]))),
+    )
+    const { container } = render(<AttachmentsCard defectId="DEF-1" canEdit />)
+    await screen.findByText('shot.png')
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(['x'], 'release-checklist.pdf')] },
+    })
+    expect(await screen.findByRole('button', { name: 'Remove release-checklist.pdf' })).toBeInTheDocument()
+    const thumbs = Array.from(container.querySelectorAll('.att-thumb')).map((t) => t.textContent)
+    expect(thumbs).toEqual(['IMG', 'DOC'])
+  })
+
+  it.each([
+    ['AC8', 'big.png', 'size', 'It is 14 MB and the limit is 10 MB per file.'],
+    ['AC9', 'installer.exe', 'type', 'Only images and documents can be attached. Convert it to a PDF or an image, then try again.'],
+  ])('%s: reports %s as not attached', async (_ac, fileName, reason, message) => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(json(listBody([])))
+        .mockResolvedValueOnce(json({ attached: [], rejected: [{ fileName, sizeBytes: 14 * MB, reason, message }] }, 201))
+        .mockResolvedValueOnce(json(listBody([]))),
+    )
+    const { container } = render(<AttachmentsCard defectId="DEF-1" canEdit />)
+    await screen.findByText('No attachments')
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(['x'], fileName)] },
+    })
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(`${fileName}`)
+    expect(alert).toHaveTextContent(message)
+    expect(screen.queryByRole('button', { name: `Remove ${fileName}` })).toBeNull()
   })
 
   it('is read-only without edit rights (AC 11, 12)', async () => {
