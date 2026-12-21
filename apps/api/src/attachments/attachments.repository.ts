@@ -35,4 +35,6 @@ export interface AttachmentsRepository {
   ): Promise<InsertResult>;
   /** Resolves false when no such attachment exists on the defect. */
   remove(tenantId: string, defectId: string, attachmentId: string): Promise<boolean>;
+  /** Drops every attachment of a defect; undoes a store when the defect could not be created. */
+  removeAllForDefect(tenantId: string, defectId: string): Promise<void>;
 }

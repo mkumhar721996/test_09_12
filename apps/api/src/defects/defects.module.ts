@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { DEFECT_REPOSITORY } from './defect.repository';
+import { AttachmentsModule } from '../attachments/attachments.module';
+import { RolesGuard } from '../auth/roles.guard';
+import { DefectAccessModule } from './defect-access.module';
 import { DefectsController } from './defects.controller';
 import { DefectsService } from './defects.service';
-import { InMemoryDefectRepository } from './in-memory-defect.repository';
 
-// TEMPORARY: the repository is an empty in-memory stub (no seed or creation path yet), so
-// GET/PATCH /defects/:id return 404 until defect creation/persistence lands in a sibling story.
 @Module({
+  imports: [AttachmentsModule, DefectAccessModule],
   controllers: [DefectsController],
-  providers: [DefectsService, { provide: DEFECT_REPOSITORY, useFactory: () => new InMemoryDefectRepository() }],
+  providers: [DefectsService, RolesGuard],
 })
 export class DefectsModule {}

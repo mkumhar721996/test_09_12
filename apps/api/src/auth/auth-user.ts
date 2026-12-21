@@ -3,6 +3,8 @@ export interface AuthUser {
   sub: string;
   tenantId: string;
   roles: string[];
+  /** Display name from the identity token, when it carries one. */
+  name?: string;
 }
 
 export interface AuthenticatedRequest {
