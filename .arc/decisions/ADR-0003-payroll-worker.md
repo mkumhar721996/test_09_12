@@ -2,8 +2,8 @@
 id: ADR-0003
 category: component
 title: Payroll Worker
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0018
 component_id: comp_payroll_worker
 responsibility: 'Background jobs: payroll runs, statutory deduction calculation, payslip
   generation and notifications.'

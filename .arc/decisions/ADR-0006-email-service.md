@@ -8,6 +8,10 @@ component_id: comp_email_service
 responsibility: 'Sends email notifications: leave approvals, payroll completion and
   payslip delivery. Product not yet chosen.'
 kind: managed_service
+serves:
+- TEST-09-12-EPIC-005
+- TEST-09-12-EPIC-006
+- TEST-09-12-EPIC-007
 split_reason: A provider hosts email delivery; the project neither builds nor runs
   it.
 rule: All outbound email is sent through the Email Service by the Payroll Worker.
@@ -23,6 +27,8 @@ draft_key: components|email service
 Kept separate because A provider hosts email delivery; the project neither builds nor runs it.
 
 Grounded in the person's words ("Email notifications (leave approvals, payroll completion, payslip delivery)").
+
+Serves: TEST-09-12-EPIC-005, TEST-09-12-EPIC-006, TEST-09-12-EPIC-007.
 
 ## Decision
 
@@ -45,4 +51,4 @@ The reason it is kept separate no longer holds (A provider hosts email delivery;
 ## Evidence
 
 Basis: stated.
-- human: Email notifications (leave approvals, payroll completion, payslip delivery)
+- Stated in the architecture conversation on 2026-12-21: "Email notifications (leave approvals, payroll completion, payslip delivery)"
