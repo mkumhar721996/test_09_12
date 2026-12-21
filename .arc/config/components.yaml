@@ -9,8 +9,12 @@ components:
     - to: comp_hr_payroll_api
       interaction: sync
       via: http
+      contract:
+        kind: openapi
+        path: apps/api/contracts/openapi.yaml
+        version: 0.1.0
       status: planned
-      evidence: UI calls the API
+      evidence: apps/web/src/defects/defect-api.ts
       label: HTTPS/JSON
     - to: comp_identity_provider
       interaction: sync
@@ -21,10 +25,22 @@ components:
       status: planned
       evidence: 'Accepted: Okta'
       label: OIDC login
-    zone: client
+    serves:
+    - TEST-09-12-EPIC-003
+    - TEST-09-12-EPIC-004
+    - TEST-09-12-EPIC-005
+    - TEST-09-12-EPIC-006
+    - TEST-09-12-EPIC-007
+    - TEST-09-12-EPIC-012
+    - TEST-09-12-EPIC-033
+    - TEST-09-12-EPIC-034
+    - TEST-09-12-STORY-017
+    - TEST-09-12-STORY-018
+    - TEST-09-12-STORY-019
+    - TEST-09-12-STORY-020
     rule: All user-facing screens live in the Web App and reach data only through
       the HR Payroll API.
-    adr: ADR-0001
+    adr: ADR-0016
     stack:
       choices:
         styling: Tailwind CSS
@@ -43,7 +59,7 @@ components:
       interaction: sync
       via: postgresql
       status: planned
-      evidence: API persists data
+      evidence: apps/api/src/attachments/attachments.module.ts
       label: SQL
     - to: comp_payroll_worker
       interaction: async
@@ -60,10 +76,24 @@ components:
       status: planned
       evidence: 'Accepted: Okta'
       label: token validation
-    zone: application
+    serves:
+    - TEST-09-12-EPIC-003
+    - TEST-09-12-EPIC-004
+    - TEST-09-12-EPIC-005
+    - TEST-09-12-EPIC-006
+    - TEST-09-12-EPIC-007
+    - TEST-09-12-EPIC-012
+    - TEST-09-12-EPIC-017
+    - TEST-09-12-EPIC-033
+    - TEST-09-12-EPIC-034
+    - TEST-09-12-EPIC-038
+    - TEST-09-12-STORY-017
+    - TEST-09-12-STORY-018
+    - TEST-09-12-STORY-019
+    - TEST-09-12-STORY-020
     rule: All reads and writes of HR and payroll data go through the HR Payroll API,
       which enforces role-based access.
-    adr: ADR-0002
+    adr: ADR-0017
     stack:
       choices:
         language: TypeScript
@@ -99,10 +129,13 @@ components:
       via: file export
       status: planned
       evidence: Bank payment file export for salary disbursement
-    zone: application
+    serves:
+    - TEST-09-12-EPIC-005
+    - TEST-09-12-EPIC-006
+    - TEST-09-12-EPIC-007
     rule: Batch payroll runs and payslip generation execute in the Payroll Worker,
       never inside an API request.
-    adr: ADR-0003
+    adr: ADR-0018
     stack:
       choices:
         language: TypeScript
@@ -113,9 +146,13 @@ components:
     name: Relational Database
     repo_ref: conn-github-0bc0f449620d481c9d76cb184421afd8
     kind: infrastructure
-    zone: data
+    serves:
+    - TEST-09-12-EPIC-004
+    - TEST-09-12-EPIC-005
+    - TEST-09-12-EPIC-006
+    - TEST-09-12-EPIC-007
     rule: Only the HR Payroll API and Payroll Worker access the Relational Database.
-    adr: ADR-0004
+    adr: ADR-0019
     stack:
       choices:
         managed_service: PostgreSQL
@@ -143,7 +180,11 @@ components:
       - authorization_code_pkce
       token: jwt
       user_store: provider
-    zone: external
+    layer: external
+    serves:
+    - TEST-09-12-EPIC-003
+    - TEST-09-12-EPIC-017
+    - TEST-09-12-EPIC-038
     rule: All user authentication is done by Okta; the app stores no passwords.
     adr: ADR-0005
     stack:
@@ -159,7 +200,11 @@ components:
       status: planned
       evidence: Email notifications (leave approvals, payroll completion, payslip
         delivery)
-    zone: external
+    layer: external
+    serves:
+    - TEST-09-12-EPIC-005
+    - TEST-09-12-EPIC-006
+    - TEST-09-12-EPIC-007
     rule: All outbound email is sent through the Email Service by the Payroll Worker.
     adr: ADR-0006
     stack:
@@ -175,7 +220,9 @@ components:
       via: http
       status: planned
       evidence: 'Accepted: Worker pulls from the vendor API'
-    zone: external
+    layer: external
+    serves:
+    - TEST-09-12-EPIC-005
     rule: Attendance records from biometric systems enter only through the Payroll
       Worker's import.
     adr: ADR-0007

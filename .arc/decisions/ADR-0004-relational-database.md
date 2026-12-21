@@ -2,8 +2,8 @@
 id: ADR-0004
 category: component
 title: Relational Database
-status: proposed
-superseded_by: null
+status: superseded
+superseded_by: ADR-0019
 component_id: comp_relational_database
 responsibility: System of record for employees, attendance, leave, payroll runs, deductions
   and payslips; runs on PostgreSQL (proposed, Amazon RDS on AWS).

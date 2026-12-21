@@ -8,6 +8,8 @@ component_id: comp_biometric_attendance_system
 responsibility: Customer-owned biometric attendance devices or systems that are the
   source of attendance records imported into the system.
 kind: managed_service
+serves:
+- TEST-09-12-EPIC-005
 split_reason: Third-party systems the project only imports from; it neither builds
   nor runs them.
 rule: Attendance records from biometric systems enter only through the Payroll Worker's
@@ -24,6 +26,8 @@ draft_key: components|biometric attendance system
 Kept separate because Third-party systems the project only imports from; it neither builds nor runs them.
 
 Grounded in the person's words ("Biometric attendance systems for attendance import").
+
+Serves: TEST-09-12-EPIC-005.
 
 ## Decision
 
@@ -46,4 +50,4 @@ The reason it is kept separate no longer holds (Third-party systems the project 
 ## Evidence
 
 Basis: stated.
-- human: Biometric attendance systems for attendance import
+- Stated in the architecture conversation on 2026-12-21: "Biometric attendance systems for attendance import"

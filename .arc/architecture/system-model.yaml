@@ -1,26 +1,27 @@
 schema: 1
-revision: 1
+revision: 2
 based_on:
-  revision: null
-  ref: ''
+  revision: 1
+  ref: run:run_26901ccc99b0
 provenance:
   source: architecture-bootstrap
   work_item_id: TEST-09-12-CHORE-002
-  run_id: run_26901ccc99b0
-  ref: run:run_26901ccc99b0
+  run_id: run_416dedd5197f
+  ref: run:run_416dedd5197f
 nodes:
 - id: component:biometric-attendance-system
   name: Biometric Attendance System
   kind: managed_service
-  layer: services
-  zone: external
+  layer: external
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: ''
   owner: ''
-  tech: {}
+  tech:
+    managed_service: Customer-owned biometric attendance systems (vendor varies)
   responsibility: Customer-owned biometric attendance devices or systems that are the source of attendance
     records imported into the system.
-  serves: []
+  serves:
+  - TEST-09-12-EPIC-005
   rule: Attendance records from biometric systems enter only through the Payroll Worker's import.
   adrs:
   - ADR-0007
@@ -29,15 +30,18 @@ nodes:
 - id: component:email-service
   name: Email Service
   kind: managed_service
-  layer: services
-  zone: external
+  layer: external
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: ''
   owner: ''
-  tech: {}
+  tech:
+    managed_service: Amazon SES
   responsibility: 'Sends email notifications: leave approvals, payroll completion and payslip delivery.
     Product not yet chosen.'
-  serves: []
+  serves:
+  - TEST-09-12-EPIC-005
+  - TEST-09-12-EPIC-006
+  - TEST-09-12-EPIC-007
   rule: All outbound email is sent through the Email Service by the Payroll Worker.
   adrs:
   - ADR-0006
@@ -46,33 +50,55 @@ nodes:
 - id: component:hr-payroll-api
   name: HR Payroll API
   kind: api_service
-  layer: apis
-  zone: application
+  layer: ''
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: apps/api
   owner: ''
-  tech: {}
+  tech:
+    framework: NestJS
+    language: TypeScript
+    package_manager: npm
+    testing_tool_unit: Jest
   responsibility: Business logic and authorization for employee records, attendance, leave, payroll calculation
-    rules, statutory deductions and payslip access.
-  serves: []
+    rules, statutory deductions and payslip access. Today the built code is the defect module (view, edit,
+    attachments) with Okta-role guards and a PostgreSQL attachments store; the HR and payroll modules
+    are not built yet.
+  serves:
+  - TEST-09-12-EPIC-003
+  - TEST-09-12-EPIC-004
+  - TEST-09-12-EPIC-005
+  - TEST-09-12-EPIC-006
+  - TEST-09-12-EPIC-007
+  - TEST-09-12-EPIC-012
+  - TEST-09-12-EPIC-017
+  - TEST-09-12-EPIC-033
+  - TEST-09-12-EPIC-034
+  - TEST-09-12-EPIC-038
+  - TEST-09-12-STORY-017
+  - TEST-09-12-STORY-018
+  - TEST-09-12-STORY-019
+  - TEST-09-12-STORY-020
   rule: All reads and writes of HR and payroll data go through the HR Payroll API, which enforces role-based
     access.
   adrs:
-  - ADR-0002
+  - ADR-0017
   status: existing
   external: false
 - id: component:identity-provider
   name: Identity Provider
   kind: managed_service
-  layer: services
-  zone: external
+  layer: external
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: ''
   owner: ''
-  tech: {}
+  tech:
+    managed_service: Okta
   responsibility: Okta signs in all users (HR admins, payroll, managers, employees) and issues tokens
     carrying their roles.
-  serves: []
+  serves:
+  - TEST-09-12-EPIC-003
+  - TEST-09-12-EPIC-017
+  - TEST-09-12-EPIC-038
   rule: All user authentication is done by Okta; the app stores no passwords.
   adrs:
   - ADR-0005
@@ -81,105 +107,88 @@ nodes:
 - id: component:payroll-worker
   name: Payroll Worker
   kind: worker
-  layer: workers
-  zone: application
+  layer: ''
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: apps/worker
   owner: ''
-  tech: {}
+  tech:
+    framework: NestJS standalone application
+    language: TypeScript
+    package_manager: npm
+    testing_tool_unit: Jest
   responsibility: 'Background jobs: payroll runs, statutory deduction calculation, payslip generation
-    and notifications.'
-  serves: []
+    and notifications. Today only a NestJS skeleton with a status check exists; no payroll logic is built
+    yet.'
+  serves:
+  - TEST-09-12-EPIC-005
+  - TEST-09-12-EPIC-006
+  - TEST-09-12-EPIC-007
   rule: Batch payroll runs and payslip generation execute in the Payroll Worker, never inside an API request.
   adrs:
-  - ADR-0003
+  - ADR-0018
   status: existing
   external: false
 - id: component:relational-database
   name: Relational Database
   kind: infrastructure
-  layer: services
-  zone: data
+  layer: ''
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: ''
   owner: ''
-  tech: {}
+  tech:
+    managed_service: PostgreSQL
   responsibility: System of record for employees, attendance, leave, payroll runs, deductions and payslips;
-    runs on PostgreSQL (proposed, Amazon RDS on AWS).
-  serves: []
+    runs on PostgreSQL (proposed, Amazon RDS on AWS). The API already connects with the pg driver and
+    keeps a migration for defect attachments (apps/api/migrations).
+  serves:
+  - TEST-09-12-EPIC-004
+  - TEST-09-12-EPIC-005
+  - TEST-09-12-EPIC-006
+  - TEST-09-12-EPIC-007
   rule: Only the HR Payroll API and Payroll Worker access the Relational Database.
   adrs:
-  - ADR-0004
+  - ADR-0019
   status: existing
   external: false
 - id: component:web-app
   name: Web App
   kind: web_ui
-  layer: clients
-  zone: client
+  layer: ''
   repo: conn-github-0bc0f449620d481c9d76cb184421afd8
   directory: apps/web
   owner: ''
-  tech: {}
+  tech:
+    framework: React with Vite
+    language: TypeScript
+    package_manager: npm
+    styling: Tailwind CSS
+    testing_tool_e2e: Playwright
+    testing_tool_unit: Vitest
   responsibility: 'Browser UI with role-based views: HR administration, payroll processing, manager approvals,
-    and the employee self-service portal (records, attendance, leave, payslips).'
-  serves: []
+    and the employee self-service portal (records, attendance, leave, payslips). Today the built screens
+    are defect view, edit and attachments.'
+  serves:
+  - TEST-09-12-EPIC-003
+  - TEST-09-12-EPIC-004
+  - TEST-09-12-EPIC-005
+  - TEST-09-12-EPIC-006
+  - TEST-09-12-EPIC-007
+  - TEST-09-12-EPIC-012
+  - TEST-09-12-EPIC-033
+  - TEST-09-12-EPIC-034
+  - TEST-09-12-STORY-017
+  - TEST-09-12-STORY-018
+  - TEST-09-12-STORY-019
+  - TEST-09-12-STORY-020
   rule: All user-facing screens live in the Web App and reach data only through the HR Payroll API.
   adrs:
-  - ADR-0001
+  - ADR-0016
   status: existing
   external: false
 - id: external:bank-payment-file
   name: Bank Payment File
   kind: external_system
-  layer: other
-  zone: external
-  repo: ''
-  directory: ''
-  owner: ''
-  tech: {}
-  responsibility: ''
-  serves: []
-  rule: ''
-  adrs: []
-  status: existing
-  external: true
-- id: external:biometric-attendance-systems
-  name: Biometric Attendance Systems
-  kind: external_system
-  layer: other
-  zone: external
-  repo: ''
-  directory: ''
-  owner: ''
-  tech: {}
-  responsibility: ''
-  serves: []
-  rule: ''
-  adrs: []
-  status: existing
-  external: true
-- id: external:email-service
-  name: Email Service
-  kind: external_system
-  layer: other
-  zone: external
-  repo: ''
-  directory: ''
-  owner: ''
-  tech: {}
-  responsibility: 'Sends email notifications: leave approvals, payroll completion and payslip delivery.
-    Product not yet chosen.'
-  serves: []
-  rule: ''
-  adrs: []
-  status: existing
-  external: true
-- id: external:okta
-  name: Okta
-  kind: external_system
-  layer: other
-  zone: external
+  layer: ''
   repo: ''
   directory: ''
   owner: ''
@@ -191,24 +200,24 @@ nodes:
   status: existing
   external: true
 edges:
-- id: component:biometric-attendance-system>external:biometric-attendance-systems
+- id: component:biometric-attendance-system>component:biometric-attendance-system
   from: component:biometric-attendance-system
-  to: external:biometric-attendance-systems
+  to: component:biometric-attendance-system
   kind: sync
   protocol: http
   direction: forward
   label: ''
-  status: existing
+  status: planned
   adrs:
   - ADR-0007
-- id: component:email-service>external:email-service
+- id: component:email-service>component:email-service
   from: component:email-service
-  to: external:email-service
-  kind: sync
+  to: component:email-service
+  kind: async
   protocol: ''
   direction: forward
   label: ''
-  status: existing
+  status: planned
   adrs:
   - ADR-0006
 - id: component:hr-payroll-api>component:identity-provider
@@ -220,38 +229,38 @@ edges:
   label: token validation
   status: planned
   adrs:
-  - ADR-0002
   - ADR-0005
+  - ADR-0017
 - id: component:hr-payroll-api>component:payroll-worker
   from: component:hr-payroll-api
   to: component:payroll-worker
   kind: async
-  protocol: ''
+  protocol: http
   direction: forward
   label: job payload
   status: planned
   adrs:
-  - ADR-0002
-  - ADR-0003
+  - ADR-0017
+  - ADR-0018
 - id: component:hr-payroll-api>component:relational-database
   from: component:hr-payroll-api
   to: component:relational-database
   kind: sync
-  protocol: ''
+  protocol: postgresql
   direction: forward
   label: SQL
   status: planned
   adrs:
-  - ADR-0002
-  - ADR-0004
-- id: component:identity-provider>external:okta
+  - ADR-0017
+  - ADR-0019
+- id: component:identity-provider>component:identity-provider
   from: component:identity-provider
-  to: external:okta
+  to: component:identity-provider
   kind: sync
   protocol: http
   direction: forward
   label: ''
-  status: existing
+  status: planned
   adrs:
   - ADR-0005
 - id: component:payroll-worker>component:biometric-attendance-system
@@ -263,8 +272,8 @@ edges:
   label: vendor API pull
   status: planned
   adrs:
-  - ADR-0003
   - ADR-0007
+  - ADR-0018
 - id: component:payroll-worker>component:email-service
   from: component:payroll-worker
   to: component:email-service
@@ -274,19 +283,19 @@ edges:
   label: email
   status: planned
   adrs:
-  - ADR-0003
   - ADR-0006
+  - ADR-0018
 - id: component:payroll-worker>component:relational-database
   from: component:payroll-worker
   to: component:relational-database
   kind: shared-storage
-  protocol: ''
+  protocol: postgresql
   direction: forward
   label: SQL
   status: planned
   adrs:
-  - ADR-0003
-  - ADR-0004
+  - ADR-0018
+  - ADR-0019
 - id: component:payroll-worker>external:bank-payment-file
   from: component:payroll-worker
   to: external:bank-payment-file
@@ -296,7 +305,7 @@ edges:
   label: ''
   status: existing
   adrs:
-  - ADR-0003
+  - ADR-0018
 - id: component:web-app>component:hr-payroll-api
   from: component:web-app
   to: component:hr-payroll-api
@@ -306,8 +315,8 @@ edges:
   label: HTTPS/JSON
   status: planned
   adrs:
-  - ADR-0001
-  - ADR-0002
+  - ADR-0016
+  - ADR-0017
 - id: component:web-app>component:identity-provider
   from: component:web-app
   to: component:identity-provider
@@ -317,8 +326,8 @@ edges:
   label: OIDC login
   status: planned
   adrs:
-  - ADR-0001
   - ADR-0005
+  - ADR-0016
 boundaries: []
 history:
 - revision: 1
@@ -329,3 +338,16 @@ history:
   work_item_id: TEST-09-12-CHORE-002
   run_id: run_26901ccc99b0
   ref: run:run_26901ccc99b0
+- revision: 2
+  based_on:
+    revision: 1
+    ref: run:run_26901ccc99b0
+  source: architecture-bootstrap
+  work_item_id: TEST-09-12-CHORE-002
+  run_id: run_416dedd5197f
+  ref: run:run_416dedd5197f
+  at: '2026-12-21T08:04:47.273355+00:00'
+  by: usr_664163e8e635
+  summary: 'Refresh the architecture from the repository: survey the code as it is now and update the
+    accepted architecture where the code differs (new, removed or changed components, seams and decisions).
+    Keep w'
