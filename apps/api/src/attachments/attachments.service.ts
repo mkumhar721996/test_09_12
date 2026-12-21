@@ -74,6 +74,10 @@ export class AttachmentsService {
     return { attached: attached.map(toDto), rejected };
   }
 
+  removeAllForDefect(user: AuthUser, defectId: string): Promise<void> {
+    return this.repository.removeAllForDefect(user.tenantId, defectId);
+  }
+
   async remove(user: AuthUser, defectId: string, attachmentId: string): Promise<void> {
     const removed = await this.repository.remove(user.tenantId, defectId, attachmentId);
     if (!removed) throw new NotFoundException('Attachment not found.');

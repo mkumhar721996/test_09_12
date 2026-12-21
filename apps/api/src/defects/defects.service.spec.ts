@@ -4,7 +4,10 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { AttachmentsService } from '../attachments/attachments.service';
+import { InMemoryAttachmentsRepository } from '../attachments/in-memory-attachments.repository';
 import { DefectsService } from './defects.service';
+import { InMemoryProjectsDirectory } from './in-memory-projects-directory';
 import { InMemoryDefectRepository } from './in-memory-defect.repository';
 import { Defect, Role } from './defect.types';
 
@@ -40,7 +43,11 @@ const seed = (): Defect[] => [
 describe('DefectsService', () => {
   let service: DefectsService;
   beforeEach(() => {
-    service = new DefectsService(new InMemoryDefectRepository(seed()));
+    service = new DefectsService(
+      new InMemoryDefectRepository(seed()),
+      new InMemoryProjectsDirectory(),
+      new AttachmentsService(new InMemoryAttachmentsRepository()),
+    );
   });
 
   const allRoles: Role[] = ['reporter', 'developer', 'qa_tester', 'manager_admin'];

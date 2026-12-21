@@ -26,6 +26,19 @@ export interface Defect {
   reporter: string;
   reportedAt: string;
   version: number;
+  /** Human-readable id such as DEF-1071; `id` stays the UUID the attachment routes need. */
+  displayId?: string;
+  projectId?: string;
+  /** `${user.sub}:${clientRequestId}`; makes a double submit or a retry return the same defect. */
+  requestKey?: string;
+}
+
+export interface CreateDefectInput {
+  title: string;
+  description: string;
+  projectId: string;
+  component: string;
+  clientRequestId: string;
 }
 
 export interface UpdateDefectInput {
@@ -41,4 +54,10 @@ export interface DefectRepository {
   findById(id: string): Promise<Defect | null>;
   /** Compare-and-set: writes only if the stored version equals expectedVersion; false when it does not. */
   save(defect: Defect, expectedVersion: number): Promise<boolean>;
+  /** Stores a new defect; when its requestKey already exists, returns the stored one with created false. */
+  create(defect: Defect): Promise<{ defect: Defect; created: boolean }>;
+  findByRequestKey(requestKey: string): Promise<Defect | null>;
+  /** Newest first. */
+  list(): Promise<Defect[]>;
+  nextDisplayId(): Promise<string>;
 }

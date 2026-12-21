@@ -56,6 +56,10 @@ export class InMemoryAttachmentsRepository implements AttachmentsRepository {
     return { attached: stored.map((r) => this.toRecord(r)) };
   }
 
+  async removeAllForDefect(tenantId: string, defectId: string): Promise<void> {
+    this.rows = this.rows.filter((r) => !(r.tenantId === tenantId && r.defectId === defectId));
+  }
+
   async remove(tenantId: string, defectId: string, attachmentId: string): Promise<boolean> {
     const before = this.rows.length;
     this.rows = this.rows.filter(
