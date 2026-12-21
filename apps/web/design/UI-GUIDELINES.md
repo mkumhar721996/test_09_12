@@ -95,7 +95,7 @@ These sections match the sidebar in `app-shell.html` (`data-nav-key` in brackets
 - **My tasks** [`my-tasks`, icon `check`]: the signed-in person's assigned work across all boards, as `.list-row` or `.table` rows; it answers "what do I do next" without opening a board.
 - **Settings** [`settings`, icon `sliders`]: account, team and notification preferences, kept last because it is visited least.
 - Search and Alerts live in the header as `.btn-icon` controls, not in the sidebar, so the sidebar stays at four items. A new top-level section is a shell change, so it is not added from a screen.
-- Every screen puts exactly one `<h1>` (the `.page-title` heading, `--font-size-3xl`) inside `<main class="app-content">`, because the shell itself carries no heading and a page without a level-one heading fails the accessibility check.
+- The shell's header carries the one `<h1>` (the product name), so a page always has a level-one heading; a screen titles itself with one `<h2 class="page-title">` (`--font-size-3xl`) inside `<main class="app-content">` and never adds a second `<h1>`, because two level-one headings blur the page outline.
 - Pages inside a section show a `.breadcrumb` starting at the section name, so the current place is always named even though the sidebar highlights only the section (`aria-current="page"`).
 - The shell's menu button references `#i-menu`, which is not in the `icons.svg` starter glyphs; request that glyph as a design-system change rather than drawing one in a screen.
 
@@ -124,3 +124,10 @@ These sections match the sidebar in `app-shell.html` (`data-nav-key` in brackets
 - Empty states name the object and its first action: "No tasks assigned to you. Tasks you are given on a board appear here." with one `.btn-primary` such as "Go to boards"; a new board's first column prompt is "Add a task".
 - Counts and dates are specific and plain: "12 tasks", "Due 14 Mar", `--font-family-mono` only for ids such as `TASK-142`, so data is exact and ids are easy to copy.
 - Destructive confirmations name the object and what is lost: "Delete board 'Roadmap'? Its 24 tasks will be deleted too." with a "Delete board" `.btn-danger` and a "Keep board" secondary, so the safe choice is never ambiguous.
+
+## Standard controls
+
+- Every button, text input, select and textarea is the design system's own control: `.btn` (with `.btn-primary`, `.btn-secondary`, `.btn-ghost` or `.btn-danger`), `.input`, `.select` and `.textarea`, so states, focus ring and density come from tokens in one place.
+- A bare native `<button>`, `<input>`, `<select>` or `<textarea>` with no class is unstyled by the system and drifts from the rest of the product; give it the class, wrapped in a `.field` when it has a label, hint or error.
+- Variants follow the job: one `.btn-primary` per view for the main action, `.btn-secondary` for the alternative, `.btn-ghost` for low-emphasis actions, `.btn-danger` for deletion, because one clear primary keeps the next step obvious.
+- Existing screens and the reference pages in `design/` still contain native controls without these classes; they are reviewed one by one, so new work uses the classes and does not copy the old markup.

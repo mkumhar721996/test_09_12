@@ -31,3 +31,4 @@ design_system:
     icons: icons.svg
     fonts: fonts
     layout_templates: layout-templates.html
+    component_catalog: COMPONENT-CATALOG.md
