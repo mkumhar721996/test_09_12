@@ -1,5 +1,5 @@
 ---
-id: ADR-0020
+id: ADR-0021
 category: cross_cutting
 title: Delete an organization together with its users and data
 status: accepted
