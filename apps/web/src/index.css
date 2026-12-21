@@ -13,3 +13,16 @@
 .id-mono { font-family: var(--font-family-mono); }
 .title-wrap { overflow-wrap: anywhere; }
 .form-actions { position: static; flex-wrap: wrap; }
+
+/* Trip itinerary. The 260px column width and 88px skeleton have no token: design-system gap. */
+.day-list { display: flex; flex-direction: column; gap: var(--space-1); }
+.activity { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--density-padding); }
+.activity-meta { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.trip-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--density-gap); }
+.days-scroll { overflow-x: auto; padding-bottom: var(--space-1); }
+.days-scroll .kanban { min-width: min-content; }
+.day-col { min-width: 16.25rem; }
+.col-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-1); }
+.skeleton-title { height: var(--space-4); width: 50%; }
+.skeleton-card { height: 5.5rem; border-radius: var(--radius-card); }
+.wrap { overflow-wrap: anywhere; }
