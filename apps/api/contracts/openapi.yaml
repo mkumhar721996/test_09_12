@@ -16,8 +16,71 @@ paths:
               schema: { $ref: '#/components/schemas/Defect' }
         '404':
           description: No defect has this id
+  /trips:
+    get:
+      summary: List the signed-in user's trips, earliest start date first
+      responses:
+        '200':
+          description: The trips
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TripSummary' }
+        '401':
+          description: No signed-in user
+  /trips/{id}:
+    get:
+      summary: Get one of the signed-in user's trips with its day-by-day itinerary
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The trip
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TripDetail' }
+        '401':
+          description: No signed-in user
+        '404':
+          description: No trip with this id belongs to the user
 components:
   schemas:
+    Activity:
+      type: object
+      required: [id, date, time, name]
+      properties:
+        id: { type: string }
+        date: { type: string, format: date }
+        time: { type: string, example: '09:30' }
+        name: { type: string }
+    ItineraryDay:
+      type: object
+      required: [dayNumber, date, activities]
+      properties:
+        dayNumber: { type: integer }
+        date: { type: string, format: date }
+        activities:
+          type: array
+          items: { $ref: '#/components/schemas/Activity' }
+    TripSummary:
+      type: object
+      required: [id, destination, startDate, endDate, dayCount]
+      properties:
+        id: { type: string }
+        destination: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        dayCount: { type: integer }
+    TripDetail:
+      allOf:
+        - { $ref: '#/components/schemas/TripSummary' }
+        - type: object
+          required: [days]
+          properties:
+            days:
+              type: array
+              items: { $ref: '#/components/schemas/ItineraryDay' }
     DefectAttachment:
       type: object
       required: [id, fileName, contentType, sizeBytes]
