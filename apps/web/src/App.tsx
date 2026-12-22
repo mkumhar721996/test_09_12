@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
 import DefectEditPage from './defects/DefectEditPage'
 import { navigate } from './navigate'
+import TripItineraryPage from './trips/TripItineraryPage'
+import TripsPage from './trips/TripsPage'
 
 const DEFECT_ROUTE = /^\/defects\/([^/]+)(\/edit)?$/
+const TRIP_ROUTE = /^\/trips(?:\/([^/]+))?\/?$/
 const TOAST_MS = 4000
 
 // A malformed percent-escape must not crash the app; fall back to the raw segment
@@ -52,6 +55,15 @@ export default function App() {
     return (
       <main className="app-content">
         <DefectDetailPage id={id} toast={toast} />
+      </main>
+    )
+  }
+  const tripMatch = TRIP_ROUTE.exec(path)
+  if (tripMatch) {
+    const tripId = tripMatch[1]
+    return (
+      <main className="app-content">
+        {tripId ? <TripItineraryPage key={tripId} id={decodeSegment(tripId)} /> : <TripsPage />}
       </main>
     )
   }
