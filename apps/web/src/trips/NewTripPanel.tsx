@@ -16,13 +16,17 @@ export default function NewTripPanel({
     destinationRef.current?.focus()
   }, [])
 
+  // Keep the latest onCancel in a ref so the listener is bound once, not on every parent render.
+  const onCancelRef = useRef(onCancel)
+  onCancelRef.current = onCancel
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
+      if (event.key === 'Escape') onCancelRef.current()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [onCancel])
+  }, [])
 
   const set = (key: keyof NewTripValues) => (event: { target: { value: string } }) =>
     setValues((current) => ({ ...current, [key]: event.target.value }))
