@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
 import DefectEditPage from './defects/DefectEditPage'
 import { navigate } from './navigate'
+import TripsPage from './trips/TripsPage'
 
 const DEFECT_ROUTE = /^\/defects\/([^/]+)(\/edit)?$/
 const TOAST_MS = 4000
@@ -31,6 +32,14 @@ export default function App() {
     const timer = setTimeout(() => setToast(undefined), TOAST_MS)
     return () => clearTimeout(timer)
   }, [toast])
+
+  if (path === '/trips') {
+    return (
+      <main className="app-content">
+        <TripsPage initialTrips={[]} />
+      </main>
+    )
+  }
 
   const match = DEFECT_ROUTE.exec(path)
   if (match) {
