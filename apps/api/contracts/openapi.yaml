@@ -16,8 +16,44 @@ paths:
               schema: { $ref: '#/components/schemas/Defect' }
         '404':
           description: No defect has this id
+  /trips/{tripId}/activities:
+    post:
+      summary: Add an activity to a day of a trip's itinerary
+      parameters:
+        - { name: tripId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddActivityInput' }
+      responses:
+        '201':
+          description: The created activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Activity' }
+        '400':
+          description: Blank name, time not HH:MM, or day not a day of the trip
+        '404':
+          description: No trip has this id
 components:
   schemas:
+    AddActivityInput:
+      type: object
+      required: [name, day, time]
+      properties:
+        name: { type: string }
+        day: { type: string, description: The trip day's id (ISO date) }
+        time: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', description: 24-hour HH:MM }
+    Activity:
+      type: object
+      required: [id, tripId, name, day, time]
+      properties:
+        id: { type: string }
+        tripId: { type: string }
+        name: { type: string }
+        day: { type: string }
+        time: { type: string }
     DefectAttachment:
       type: object
       required: [id, fileName, contentType, sizeBytes]
