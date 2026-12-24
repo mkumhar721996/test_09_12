@@ -27,3 +27,14 @@
 .toolbar .search-field { flex: 1 1 12rem; max-width: 20rem; }
 .wrap { overflow-wrap: anywhere; }
 [data-toast] { position: fixed; left: 50%; bottom: var(--space-8); translate: -50% 0; z-index: var(--z-toast); background: var(--color-surface-subtle); color: var(--color-fg); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-1) var(--space-2); box-shadow: var(--shadow-3); max-width: calc(100% - var(--space-4)); }
+.req-mark { color: var(--color-fg-muted); font-weight: var(--font-weight-regular); }
+.summary-list { margin: var(--space-1) 0 0; padding-left: var(--space-3); }
+.summary-list a { color: inherit; font-weight: var(--font-weight-medium); }
+.defect-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--density-gap); margin: 0; }
+.defect-facts dt { color: var(--color-fg-muted); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+.defect-facts dd { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.defect-body { white-space: pre-line; overflow-wrap: anywhere; }
+.not-set { color: var(--color-fg-faint); }
+.id-mono { font-family: var(--font-family-mono); }
+.title-wrap { overflow-wrap: anywhere; }
+.form-actions { position: static; flex-wrap: wrap; }

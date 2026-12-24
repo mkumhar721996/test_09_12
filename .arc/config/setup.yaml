@@ -47,3 +47,5 @@ toolchain:
   node: '22'
 package_install_commands:
   npm: npm install {name}@{version}
+requires_tools:
+- npm

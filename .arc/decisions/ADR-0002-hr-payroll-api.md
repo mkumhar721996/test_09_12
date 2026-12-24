@@ -2,8 +2,8 @@
 id: ADR-0002
 category: component
 title: HR Payroll API
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0017
 component_id: comp_hr_payroll_api
 responsibility: Business logic and authorization for employee records, attendance,
   leave, payroll calculation rules, statutory deductions and payslip access.
