@@ -163,16 +163,10 @@ describe('Dashboard', () => {
     expect(load).toHaveBeenCalledTimes(2)
   })
 
-  it('AC22 SIP detail changes nothing but a toast', async () => {
-    const { container } = await renderDash()
-    const href = window.location.href
-    const rows = symbols()
-    fireEvent.click(screen.getByRole('button', { name: 'View SIP detail' }))
-    expect(screen.getByText('SIP detail is not part of this dashboard yet')).toBeInTheDocument()
-    expect(symbols()).toEqual(rows)
-    expect(screen.getByRole('heading', { name: 'AAPL · Apple Inc.' })).toBeInTheDocument()
-    expect(window.location.href).toBe(href)
-    container.querySelector('[data-toast]')?.remove()
+  it('AC22 the SIP panel offers View SIP detail and no longer shows the old toast', async () => {
+    await renderDash()
+    expect(screen.getByRole('button', { name: 'View SIP detail' })).toBeInTheDocument()
+    expect(screen.queryByText('SIP detail is not part of this dashboard yet')).toBeNull()
   })
 
   it('AC23 typing in search leaves rows alone', async () => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchMarketData, type MarketData, type RangeKey } from '../marketData'
+import { navigate } from '../navigate'
 import Icon from './Icon'
 import IndexTiles from './IndexTiles'
 import PricePanel from './PricePanel'
@@ -109,7 +110,7 @@ export default function Dashboard({ loadMarketData = fetchMarketData }: Props) {
             <Watchlist stocks={data.stocks} selected={selected} onSelect={setSelected} />
             <div className="stack">
               <PricePanel stock={stock} ranges={data.ranges} range={range} onRange={setRange} />
-              <SidePanels stocks={data.stocks} onSipDetail={() => setToast('SIP detail is not part of this dashboard yet')} />
+              <SidePanels stocks={data.stocks} onSipDetail={() => navigate('/sip')} />
             </div>
           </div>
         </div>

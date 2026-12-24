@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import DefectDetailPage from './defects/DefectDetailPage'
 import DefectEditPage from './defects/DefectEditPage'
 import Dashboard from './dashboard/Dashboard'
+import SipDetailPage from './sip/SipDetailPage'
 import { navigate } from './navigate'
 
+const SIP_ROUTE = '/sip'
 const DEFECT_ROUTE = /^\/defects\/([^/]+)(\/edit)?$/
 const TOAST_MS = 4000
 
@@ -53,6 +55,13 @@ export default function App() {
     return (
       <main className="app-content">
         <DefectDetailPage id={id} toast={toast} />
+      </main>
+    )
+  }
+  if (path === SIP_ROUTE) {
+    return (
+      <main className="app-content">
+        <SipDetailPage />
       </main>
     )
   }

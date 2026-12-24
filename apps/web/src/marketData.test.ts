@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { fetchMarketData, formatChange, series } from './marketData'
+import { fetchMarketData, fetchSipPlan, formatChange, series } from './marketData'
+
+describe('fetchSipPlan', () => {
+  it('resolves the design sample SIP plan', async () => {
+    const plan = await fetchSipPlan()
+    expect(plan.value).toHaveLength(13)
+    expect(plan.value[12]).toBe(6842)
+    expect(plan.invested[12]).toBe(6250)
+    expect(plan.instalments).toHaveLength(3)
+  })
+})
 
 describe('marketData', () => {
   it('resolves the design sample records', async () => {
