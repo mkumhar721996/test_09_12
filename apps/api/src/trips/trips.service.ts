@@ -7,6 +7,22 @@ const isNonEmptyString = (value: unknown): value is string => typeof value === '
 const isNonNegative = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
+const toActivity = (raw: Partial<Activity> | null): Activity => {
+  if (!raw || !isNonEmptyString(raw.title)) throw new BadRequestException('Activity name is required');
+  if (!ACTIVITY_KINDS.includes(raw.kind as Activity['kind'])) throw new BadRequestException('Unknown activity type');
+  if (raw.cost !== undefined && !isNonNegative(raw.cost)) {
+    throw new BadRequestException('Activity cost must be a non-negative number');
+  }
+  return {
+    id: randomUUID(),
+    title: raw.title.trim(),
+    time: typeof raw.time === 'string' ? raw.time : '',
+    kind: raw.kind as Activity['kind'],
+    cost: raw.cost ?? 0,
+    done: raw.done === true,
+  };
+};
+
 @Injectable()
 export class TripsService {
   constructor(@Inject(TRIP_REPOSITORY) private readonly repository: TripRepository) {}
@@ -20,6 +36,9 @@ export class TripsService {
       if (!isNonEmptyString(day?.label) || !isNonEmptyString(day.date)) {
         throw new BadRequestException('Each day needs a label and a date');
       }
+      if (day.activities !== undefined && !Array.isArray(day.activities)) {
+        throw new BadRequestException('Activities must be a list');
+      }
     }
     return this.repository.create({
       id: randomUUID(),
@@ -31,7 +50,7 @@ export class TripsService {
       days: input.days.map((day) => ({
         label: day.label,
         date: day.date,
-        activities: (day.activities ?? []).map((activity) => ({ ...activity, id: randomUUID() })),
+        activities: (day.activities ?? []).map(toActivity),
       })),
     });
   }

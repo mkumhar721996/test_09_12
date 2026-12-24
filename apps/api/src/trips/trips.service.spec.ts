@@ -46,6 +46,33 @@ describe('TripsService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  describe('create activity validation', () => {
+    const base = { name: 'T', dates: '', travellers: [], budget: 1, spent: 0 };
+    const withActivities = (activities: unknown) =>
+      ({ ...base, days: [{ label: 'Day 1', date: 'Mon', activities }] }) as never;
+
+    it('rejects a non-array activities value', async () => {
+      await expect(service.create(withActivities('nope'))).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('rejects an invalid kind, title or cost', async () => {
+      const ok = { title: 'x', time: '10:00', kind: 'Sight', cost: 1, done: false };
+      await expect(service.create(withActivities([{ ...ok, kind: 'Spa' }]))).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.create(withActivities([{ ...ok, title: ' ' }]))).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.create(withActivities([{ ...ok, cost: 'free' }]))).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.create(withActivities([null]))).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('copies only known activity fields', async () => {
+      const trip = await service.create(
+        withActivities([{ title: ' x ', time: '10:00', kind: 'Sight', cost: 5, done: true, evil: 1, id: 'mine' }]),
+      );
+      const stored = trip.days[0].activities[0];
+      expect(stored).toEqual({ id: expect.any(String), title: 'x', time: '10:00', kind: 'Sight', cost: 5, done: true });
+      expect(stored.id).not.toBe('mine');
+    });
+  });
+
   it('adds a trimmed activity with cost 0 and done false', async () => {
     const activity = await service.addActivity('TRIP-1', { title: ' Fado ', dayIndex: 1, time: '19:00', kind: 'Food' });
     expect(activity).toMatchObject({ title: 'Fado', cost: 0, done: false });

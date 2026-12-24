@@ -1,11 +1,12 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TripItineraryPage from './TripItineraryPage'
 import { sampleTrip } from './test-trip'
-import type { Trip } from './trip.types'
+import type { Activity, Trip } from './trip.types'
 
 // Plain functions instead of vi.fn: vitest's call tracking leaves rejected promises unhandled.
 let impl: (id: string) => Promise<Trip> = () => new Promise(() => {})
+let addResult: Activity | undefined
 const fetchCalls: string[] = []
 
 vi.mock('./trip-api', () => ({
@@ -13,11 +14,15 @@ vi.mock('./trip-api', () => ({
     fetchCalls.push(id)
     return impl(id)
   },
-  addActivity: () => new Promise(() => {}),
+  addActivity: () =>
+    addResult
+      ? Promise.resolve(addResult)
+      : new Promise(() => {}),
 }))
 
 beforeEach(() => {
   fetchCalls.length = 0
+  addResult = undefined
   impl = async () => sampleTrip()
 })
 
@@ -66,6 +71,24 @@ describe('TripItineraryPage', () => {
     render(<TripItineraryPage id="TRIP-1" />)
     expect(await screen.findByText('No activities planned yet')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add an activity' })).toBeInTheDocument()
+  })
+
+  it('returns focus to the header Add activity button after adding from the empty state', async () => {
+    impl = async () => ({ ...sampleTrip(), days: sampleTrip().days.map((d) => ({ ...d, activities: [] })) })
+    addResult = { id: 'A-1', title: 'Fado night', time: '21:00', kind: 'Food', cost: 0, done: false }
+    render(<TripItineraryPage id="TRIP-1" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Add an activity' }))
+    fireEvent.change(screen.getByLabelText('Activity name'), { target: { value: 'Fado night' } })
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add activity' }))
+    await screen.findByText('Fado night')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add activity' })).toHaveFocus())
+  })
+
+  it('does not show the raw activity id on a card', async () => {
+    render(<TripItineraryPage id="TRIP-1" />)
+    const card = (await screen.findByText('Dinner at Time Out Market')).closest('article')!
+    expect(card.querySelector('.id-mono')).toBeNull()
   })
 
   it('shows loading placeholders while waiting (AC 14)', () => {

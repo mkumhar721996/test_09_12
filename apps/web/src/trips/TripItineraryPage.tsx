@@ -76,9 +76,14 @@ export default function TripItineraryPage({ id }: { id: string }) {
     setDialogOpen(true)
   }
 
-  // Focus returns to whatever opened the dialog once it has closed.
+  const headerAddRef = useRef<HTMLButtonElement | null>(null)
+
+  // Focus returns to whatever opened the dialog once it has closed; if that opener is gone
+  // (the empty-state button disappears after the first add), the header button takes it.
   useEffect(() => {
-    if (!dialogOpen && openerRef.current?.isConnected) openerRef.current.focus()
+    if (dialogOpen || !openerRef.current) return
+    if (openerRef.current.isConnected) openerRef.current.focus()
+    else headerAddRef.current?.focus()
   }, [dialogOpen])
 
   useEffect(() => {
@@ -141,7 +146,7 @@ export default function TripItineraryPage({ id }: { id: string }) {
               <Icon name="users" />
               Share trip
             </button>
-            <button className="btn btn-primary" type="button" onClick={openDialog}>
+            <button ref={headerAddRef} className="btn btn-primary" type="button" onClick={openDialog}>
               <Icon name="plus" />
               Add activity
             </button>
@@ -252,7 +257,6 @@ export default function TripItineraryPage({ id }: { id: string }) {
                                       <span>{formatEuro(a.cost)}</span>
                                     </>
                                   )}
-                                  <span className="id-mono not-set">{a.id}</span>
                                 </div>
                               </article>
                             ))
