@@ -13,7 +13,6 @@ components:
         kind: openapi
         path: apps/api/contracts/openapi.yaml
         version: 0.1.0
-      status: planned
       evidence: apps/web/src/defects/defect-api.ts
       label: HTTPS/JSON
     - to: comp_identity_provider
